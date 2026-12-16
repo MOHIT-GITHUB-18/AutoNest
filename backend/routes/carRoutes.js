@@ -25,4 +25,19 @@ router.post("/", async (req, res) => {
     }
 });
 
+// Delete a car
+router.delete("/:id", async (req, res) => {
+    try {
+        const deletedCar = await Car.findByIdAndDelete(req.params.id);
+
+        if (!deletedCar) {
+            return res.status(404).json({ message: "Car not found" });
+        }
+
+        res.json({ message: "Car deleted successfully" });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to delete car" });
+    }
+});
+
 module.exports = router;
