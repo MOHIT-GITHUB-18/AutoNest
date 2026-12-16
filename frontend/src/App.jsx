@@ -6,6 +6,7 @@ import Signup from "./Signup";
 import Login from "./Login";
 import Wishlist from "./Wishlist";
 import MyBookings from "./MyBookings";
+import Profile from "./Profile";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   );

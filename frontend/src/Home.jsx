@@ -74,6 +74,7 @@ function Home() {
         {loggedUser ? (
           <div>
             <span>Welcome, {loggedUser.name}</span>
+            <Link to="/profile">My Profile</Link>
             <button onClick={handleLogout}>Logout</button>
           </div>
         ) : (
