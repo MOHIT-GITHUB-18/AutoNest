@@ -27,14 +27,15 @@ function CarDetails() {
   }
 
   const handleBooking = async (e) => {
+    e.preventDefault();
+
     if (!localStorage.getItem("token")) {
       alert("Please login first to book a test drive.");
       return;
     }
-    e.preventDefault();
 
     try {
-      const response = await fetch( 
+      const response = await fetch(
         `http://localhost:5000/api/cars/${id}/book`,
         {
           method: "POST",
@@ -64,6 +65,30 @@ function CarDetails() {
       alert(error.message);
     }
   };
+
+  const getColorCode = (color) => {
+    const colors = {
+      black: "#000000",
+      white: "#ffffff",
+      red: "#dc2626",
+      blue: "#2563eb",
+      silver: "#c0c0c0",
+      grey: "#808080",
+      gray: "#808080",
+      green: "#16a34a",
+      yellow: "#eab308",
+      orange: "#f97316",
+      brown: "#8b4513",
+      maroon: "#800000",
+      purple: "#9333ea",
+      gold: "#d4af37",
+      "pearl white": "#f5f5f0",
+      "midnight blue": "#191970"
+    };
+
+    return colors[color?.toLowerCase()] || "#cccccc";
+  };
+
   return (
     <div className="details-page">
       <div className="details-container">
@@ -85,7 +110,49 @@ function CarDetails() {
             <p>Kilometers: {car.kilometers} km</p>
             <p>Fuel: {car.fuelType}</p>
             <p>Transmission: {car.transmission}</p>
+            <p>Body Type: {car.bodyType || "Not specified"}</p>
+            <p>Ownership: {car.owner || "Not specified"}</p>
+
+            <div className="car-color-details">
+              <strong>Color:</strong>
+              {car.color ? (
+                <span className="car-color-item">
+                  <span
+                    className="car-color-circle"
+                    style={{
+                      backgroundColor: getColorCode(car.color),
+                      border: "1px solid #6d6d6d"
+                    }}
+                  />
+                  
+                </span>
+              ) : (
+                " Not specified"
+              )}
+            </div>
           </div>
+
+          <h3>Safety</h3>
+          {car.safety?.length > 0 ? (
+            <ul className="car-feature-list">
+              {car.safety.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Not specified</p>
+          )}
+
+          <h3>Features</h3>
+          {car.features?.length > 0 ? (
+            <ul className="car-feature-list">
+              {car.features.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Not specified</p>
+          )}
 
           <h3>Description</h3>
           <p className="details-description">{car.description}</p>

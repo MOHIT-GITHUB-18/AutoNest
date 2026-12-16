@@ -2,24 +2,30 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
-function App() {
-  const [car, setCar] = useState({
-    brand: "",
-    model: "",
-    year: "",
-    price: "",
-    kilometers: "",
-    fuelType: "",
-    transmission: "",
-    description: "",
-    image: ""
-  });
+const initialCar = {
+  brand: "",
+  model: "",
+  year: "",
+  price: "",
+  kilometers: "",
+  fuelType: "",
+  transmission: "",
+  description: "",
+  image: "",
+  bodyType: "",
+  color: "",
+  owner: "",
+  safety: [],
+  features: []
+};
 
+function App() {
+  const [car, setCar] = useState(initialCar);
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [bookings, setBookings] = useState([]);
-  const [imageFile, setImageFile] = useState(null);
 
+  // Fetch bookings
   useEffect(() => {
     const fetchBookings = async () => {
       try {
@@ -36,19 +42,37 @@ function App() {
 
   // Fetch all cars
   const fetchCars = async () => {
-    const response = await fetch("http://localhost:5000/api/cars");
-    const data = await response.json();
-    setCars(data);
+    try {
+      const response = await fetch("http://localhost:5000/api/cars");
+      const data = await response.json();
+      setCars(data);
+    } catch (error) {
+      console.log("Failed to fetch cars", error);
+    }
   };
 
   useEffect(() => {
     fetchCars();
   }, []);
 
+  // Handle input changes
   const handleChange = (e) => {
     setCar({ ...car, [e.target.name]: e.target.value });
   };
 
+  // Handle checkbox changes
+  const handleCheckboxChange = (e, field) => {
+    const { value, checked } = e.target;
+
+    setCar((prev) => ({
+      ...prev,
+      [field]: checked
+        ? [...prev[field], value]
+        : prev[field].filter((item) => item !== value)
+    }));
+  };
+
+  // Upload car image
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
 
@@ -83,6 +107,7 @@ function App() {
     }
   };
 
+  // Add or update car
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -108,18 +133,7 @@ function App() {
 
       alert(isEditing ? "Car updated successfully!" : "Car added successfully!");
 
-      setCar({
-        brand: "",
-        model: "",
-        year: "",
-        price: "",
-        kilometers: "",
-        fuelType: "",
-        transmission: "",
-        description: "",
-        image: ""
-      });
-
+      setCar(initialCar);
       setEditingId(null);
       fetchCars();
 
@@ -128,22 +142,21 @@ function App() {
     }
   };
 
+  // Edit car
   const handleEdit = (item) => {
     setEditingId(item._id);
+
     setCar({
-      brand: item.brand,
-      model: item.model,
-      year: item.year,
-      price: item.price,
-      kilometers: item.kilometers,
-      fuelType: item.fuelType,
-      transmission: item.transmission,
-      description: item.description,
-      image: item.image
+      ...initialCar,
+      ...item,
+      safety: item.safety || [],
+      features: item.features || []
     });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Delete a car
+  // Delete car
   const handleDelete = async (id) => {
     try {
       const response = await fetch(`http://localhost:5000/api/cars/${id}`, {
@@ -198,16 +211,58 @@ function App() {
   return (
     <div className="admin-container">
       <h1>AutoNest Admin</h1>
-      <h2>Add New Car</h2>
+      <h2>{editingId ? "Update Car" : "Add New Car"}</h2>
 
       <form className="car-form" onSubmit={handleSubmit}>
-        <input name="brand" placeholder="Brand" value={car.brand} onChange={handleChange} required />
-        <input name="model" placeholder="Model" value={car.model} onChange={handleChange} required />
-        <input name="year" type="number" placeholder="Year" value={car.year} onChange={handleChange} required />
-        <input name="price" type="number" placeholder="Price" value={car.price} onChange={handleChange} required />
-        <input name="kilometers" type="number" placeholder="Kilometers" value={car.kilometers} onChange={handleChange} required />
+        <input
+          name="brand"
+          placeholder="Brand"
+          value={car.brand}
+          onChange={handleChange}
+          required
+        />
 
-        <select name="fuelType" value={car.fuelType} onChange={handleChange} required>
+        <input
+          name="model"
+          placeholder="Model"
+          value={car.model}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="year"
+          type="number"
+          placeholder="Year"
+          value={car.year}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="price"
+          type="number"
+          placeholder="Price"
+          value={car.price}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="kilometers"
+          type="number"
+          placeholder="Kilometers"
+          value={car.kilometers}
+          onChange={handleChange}
+          required
+        />
+
+        <select
+          name="fuelType"
+          value={car.fuelType}
+          onChange={handleChange}
+          required
+        >
           <option value="">Select Fuel Type</option>
           <option value="Petrol">Petrol</option>
           <option value="Diesel">Diesel</option>
@@ -215,13 +270,98 @@ function App() {
           <option value="CNG">CNG</option>
         </select>
 
-        <select name="transmission" value={car.transmission} onChange={handleChange} required>
+        <select
+          name="transmission"
+          value={car.transmission}
+          onChange={handleChange}
+          required
+        >
           <option value="">Select Transmission</option>
           <option value="Manual">Manual</option>
           <option value="Automatic">Automatic</option>
         </select>
 
-        <textarea name="description" placeholder="Car Description" value={car.description} onChange={handleChange} />
+        <select
+          name="bodyType"
+          value={car.bodyType}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Body Type</option>
+          <option value="Hatchback">Hatchback</option>
+          <option value="Sedan">Sedan</option>
+          <option value="SUV">SUV</option>
+          <option value="MUV">MUV</option>
+          <option value="Coupe">Coupe</option>
+          <option value="Convertible">Convertible</option>
+          <option value="Pickup Truck">Pickup Truck</option>
+        </select>
+
+        <input
+          name="color"
+          placeholder="Car Color"
+          value={car.color}
+          onChange={handleChange}
+          required
+        />
+
+        <select
+          name="owner"
+          value={car.owner}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Owner</option>
+          <option value="1st Owner">1st Owner</option>
+          <option value="2nd Owner">2nd Owner</option>
+          <option value="3rd Owner">3rd Owner</option>
+        </select>
+
+        <div className="admin-options">
+          <h3>Safety</h3>
+
+          {["Airbags", "Fog Lamp", "Hill Hold Control"].map((item) => (
+            <label key={item}>
+              <input
+                type="checkbox"
+                value={item}
+                checked={car.safety.includes(item)}
+                onChange={(e) => handleCheckboxChange(e, "safety")}
+              />
+              {item}
+            </label>
+          ))}
+        </div>
+
+        <div className="admin-options">
+          <h3>Features</h3>
+
+          {[
+            "Sunroof",
+            "Wireless Phone Charging",
+            "Air Quality Filter",
+            "Touchscreen Infotainment",
+            "Parking Sensors",
+            "Rear Camera"
+          ].map((item) => (
+            <label key={item}>
+              <input
+                type="checkbox"
+                value={item}
+                checked={car.features.includes(item)}
+                onChange={(e) => handleCheckboxChange(e, "features")}
+              />
+              {item}
+            </label>
+          ))}
+        </div>
+
+        <textarea
+          name="description"
+          placeholder="Car Description"
+          value={car.description}
+          onChange={handleChange}
+        />
 
         <input
           type="file"
@@ -232,6 +372,18 @@ function App() {
         <button type="submit">
           {editingId ? "Update Car" : "Add Car"}
         </button>
+
+        {editingId && (
+          <button
+            type="button"
+            onClick={() => {
+              setCar(initialCar);
+              setEditingId(null);
+            }}
+          >
+            Cancel Edit
+          </button>
+        )}
       </form>
 
       <h2>All Cars ({cars.length})</h2>
@@ -243,6 +395,9 @@ function App() {
             <p>Year: {item.year}</p>
             <p>Price: ₹{item.price}</p>
             <p>Kilometers: {item.kilometers}</p>
+            <p>Body Type: {item.bodyType || "Not specified"}</p>
+            <p>Color: {item.color || "Not specified"}</p>
+            <p>Owner: {item.owner || "Not specified"}</p>
 
             <button onClick={() => handleEdit(item)}>
               Edit
@@ -255,29 +410,53 @@ function App() {
         ))}
       </div>
 
-      <h2>Test Drive Bookings</h2>
+      <div className="bookings-section">
+        <h2>Test Drive Bookings ({bookings.length})</h2>
 
-      {bookings.length === 0 ? (
-        <p>No bookings yet.</p>
-      ) : (
-        bookings.map((booking, index) => (
-          <div key={index}>
-            <h3>{booking.carName}</h3>
-            <p>Customer: {booking.customerName}</p>
-            <p>Phone: {booking.phone}</p>
-            <p>Date: {new Date(booking.date).toLocaleDateString()}</p>
-            <p>Status: {booking.status}</p>
+        {bookings.length === 0 ? (
+          <p className="no-bookings">No bookings yet.</p>
+        ) : (
+          <div className="bookings-grid">
+            {bookings.map((booking) => (
+              <div className="booking-card" key={booking.bookingId}>
+                <div className="booking-header">
+                  <h3>{booking.carName}</h3>
+                  <span className={`booking-status ${booking.status?.toLowerCase()}`}>
+                    {booking.status}
+                  </span>
+                </div>
 
-            <button onClick={() => updateBookingStatus(booking, "Confirmed")}>
-              Confirm
-            </button>
+                <div className="booking-details">
+                  <p><strong>Customer:</strong> {booking.customerName}</p>
+                  <p><strong>Phone:</strong> {booking.phone}</p>
+                  <p>
+                    <strong>Test Drive Date:</strong>{" "}
+                    {new Date(booking.date).toLocaleDateString()}
+                  </p>
+                </div>
 
-            <button onClick={() => updateBookingStatus(booking, "Cancelled")}>
-              Cancel
-            </button>
+                <div className="booking-actions">
+                  <button
+                    className="confirm-btn"
+                    disabled={booking.status === "Confirmed"}
+                    onClick={() => updateBookingStatus(booking, "Confirmed")}
+                  >
+                    Confirm
+                  </button>
+
+                  <button
+                    className="cancel-btn"
+                    disabled={booking.status === "Cancelled"}
+                    onClick={() => updateBookingStatus(booking, "Cancelled")}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        ))
-      )}
+        )}
+      </div>
     </div>
   );
 }
