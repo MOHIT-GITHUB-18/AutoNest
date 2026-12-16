@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
@@ -14,6 +14,19 @@ function App() {
     description: "",
     image: ""
   });
+
+  const [cars, setCars] = useState([]);
+
+  // Fetch all cars
+  const fetchCars = async () => {
+    const response = await fetch("http://localhost:5000/api/cars");
+    const data = await response.json();
+    setCars(data);
+  };
+
+  useEffect(() => {
+    fetchCars();
+  }, []);
 
   const handleChange = (e) => {
     setCar({ ...car, [e.target.name]: e.target.value });
@@ -49,6 +62,25 @@ function App() {
         image: ""
       });
 
+      fetchCars();
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  // Delete a car
+  const handleDelete = async (id) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/cars/${id}`, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete car");
+      }
+
+      alert("Car deleted successfully!");
+      fetchCars();
     } catch (error) {
       alert(error.message);
     }
@@ -61,13 +93,9 @@ function App() {
 
       <form className="car-form" onSubmit={handleSubmit}>
         <input name="brand" placeholder="Brand" value={car.brand} onChange={handleChange} required />
-
         <input name="model" placeholder="Model" value={car.model} onChange={handleChange} required />
-
         <input name="year" type="number" placeholder="Year" value={car.year} onChange={handleChange} required />
-
         <input name="price" type="number" placeholder="Price" value={car.price} onChange={handleChange} required />
-
         <input name="kilometers" type="number" placeholder="Kilometers" value={car.kilometers} onChange={handleChange} required />
 
         <select name="fuelType" value={car.fuelType} onChange={handleChange} required>
@@ -90,6 +118,22 @@ function App() {
 
         <button type="submit">Add Car</button>
       </form>
+
+      <h2>All Cars ({cars.length})</h2>
+
+      <div className="car-list">
+        {cars.map((item) => (
+          <div className="car-item" key={item._id}>
+            <h3>{item.brand} {item.model}</h3>
+            <p>Year: {item.year}</p>
+            <p>Price: ₹{item.price}</p>
+            <p>Kilometers: {item.kilometers}</p>
+            <button onClick={() => handleDelete(item._id)}>
+              Delete
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
