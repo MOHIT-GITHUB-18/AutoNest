@@ -4,6 +4,32 @@ const router = express.Router();
 
 const Car = require("../models/car");
 const authMiddleware = require("../middleware/authMiddleware");
+const cloudinary = require("../config/cloudinary");
+const upload = require("../middleware/upload");
+
+// Upload car image
+router.post("/upload", upload.single("image"), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "Please select an image" });
+        }
+
+        const result = await new Promise((resolve, reject) => {
+            cloudinary.uploader.upload_stream(
+                { folder: "autonest" },
+                (error, result) => {
+                    if (error) reject(error);
+                    else resolve(result);
+                }
+            ).end(req.file.buffer);
+        });
+
+        res.json({ imageUrl: result.secure_url });
+
+    } catch (error) {
+        res.status(500).json({ message: "Image upload failed" });
+    }
+});
 
 // Get all cars
 router.get("/", async (req, res) => {

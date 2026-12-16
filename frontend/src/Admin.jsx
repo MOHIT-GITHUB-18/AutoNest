@@ -18,6 +18,7 @@ function App() {
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [bookings, setBookings] = useState([]);
+  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -46,6 +47,40 @@ function App() {
 
   const handleChange = (e) => {
     setCar({ ...car, [e.target.name]: e.target.value });
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/cars/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
+      setCar((prev) => ({
+        ...prev,
+        image: data.imageUrl
+      }));
+
+      alert("Image uploaded successfully!");
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -188,7 +223,11 @@ function App() {
 
         <textarea name="description" placeholder="Car Description" value={car.description} onChange={handleChange} />
 
-        <input name="image" placeholder="Image URL (temporary)" value={car.image} onChange={handleChange} />
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+        />
 
         <button type="submit">
           {editingId ? "Update Car" : "Add Car"}
