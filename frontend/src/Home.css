@@ -169,3 +169,27 @@
     grid-template-columns: 1fr;
   }
 }
+.price-filter {
+  width: 280px;
+  padding: 15px;
+  background: white;
+  border-radius: 10px;
+  color: #222;
+}
+
+.price-filter p {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.price-filter div {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.price-filter input[type="range"] {
+  width: 100%;
+  accent-color: #16a34a;
+  cursor: pointer;
+  margin: 5px 0;
+}

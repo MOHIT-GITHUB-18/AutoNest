@@ -14,9 +14,22 @@ function App() {
     description: "",
     image: ""
   });
-
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/cars/bookings");
+        const data = await response.json();
+        setBookings(data);
+      } catch (error) {
+        console.log("Failed to fetch bookings", error);
+      }
+    };
+
+    fetchBookings();
+  }, []);
 
   // Fetch all cars
   const fetchCars = async () => {
@@ -164,8 +177,24 @@ function App() {
             </button>
           </div>
         ))}
+
+        <h2>Test Drive Bookings</h2>
+
+        {bookings.length === 0 ? (
+          <p>No bookings yet.</p>
+        ) : (
+          bookings.map((booking, index) => (
+            <div key={index}>
+              <h3>{booking.carName}</h3>
+              <p>Customer: {booking.customerName}</p>
+              <p>Phone: {booking.phone}</p>
+              <p>Date: {new Date(booking.date).toLocaleDateString()}</p>
+            </div>
+          ))
+        )}
       </div>
     </div>
+
   );
 }
 

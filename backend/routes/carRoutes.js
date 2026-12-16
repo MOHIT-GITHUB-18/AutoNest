@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -14,12 +15,33 @@ router.get("/", async (req, res) => {
     }
 });
 
+// Get all test drive bookings
+router.get("/bookings", async (req, res) => {
+    try {
+        const cars = await Car.find();
+
+        const bookings = cars.flatMap((car) =>
+            car.bookings.map((booking) => ({
+                carName: `${car.brand} ${car.model}`,
+                customerName: booking.customerName,
+                phone: booking.phone,
+                date: booking.date
+            }))
+        );
+
+        res.json(bookings);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch bookings"
+        });
+    }
+});
+
 // Add a new car
 router.post("/", async (req, res) => {
     try {
         const newCar = new Car(req.body);
         const savedCar = await newCar.save();
-
         res.status(201).json(savedCar);
     } catch (error) {
         res.status(500).json({ message: "Failed to add car" });
@@ -40,7 +62,6 @@ router.delete("/:id", async (req, res) => {
         res.status(500).json({ message: "Failed to delete car" });
     }
 });
-
 
 // Update a car
 router.put("/:id", async (req, res) => {
@@ -87,18 +108,12 @@ router.post("/:id/book", authMiddleware, async (req, res) => {
             return res.status(404).json({ message: "Car not found" });
         }
 
-        car.bookings.push({
-            customerName,
-            phone,
-            date
-        });
-
+        car.bookings.push({ customerName, phone, date });
         await car.save();
 
         res.status(201).json({
             message: "Test drive booked successfully"
         });
-
     } catch (error) {
         res.status(500).json({ message: "Booking failed" });
     }

@@ -15,7 +15,10 @@ function Home() {
 
   const [cars, setCars] = useState([]);
   const [search, setSearch] = useState("");
-
+  const [fuelFilter, setFuelFilter] = useState("");
+  const [transmissionFilter, setTransmissionFilter] = useState("");
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(2000000);
   useEffect(() => {
     const fetchCars = async () => {
       const response = await fetch("http://localhost:5000/api/cars");
@@ -92,6 +95,62 @@ function Home() {
           />
           <button>Search</button>
         </div>
+        <div className="filters">
+
+          <select
+            value={fuelFilter}
+            onChange={(e) => setFuelFilter(e.target.value)}
+          >
+            <option value="">All Fuel Types</option>
+            <option value="Petrol">Petrol</option>
+            <option value="Diesel">Diesel</option>
+            <option value="CNG">CNG</option>
+            <option value="Electric">Electric</option>
+          </select>
+
+          <select
+            value={transmissionFilter}
+            onChange={(e) => setTransmissionFilter(e.target.value)}
+          >
+            <option value="">All Transmissions</option>
+            <option value="Manual">Manual</option>
+            <option value="Automatic">Automatic</option>
+          </select>
+
+          <div className="price-filter">
+            <p>Price Range</p>
+
+            <div>
+              ₹{(minPrice / 100000).toFixed(1)} Lakh -
+              ₹{(maxPrice / 100000).toFixed(1)} Lakh
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="2000000"
+              step="50000"
+              value={minPrice}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                if (value <= maxPrice) setMinPrice(value);
+              }}
+            />
+
+            <input
+              type="range"
+              min="0"
+              max="2000000"
+              step="50000"
+              value={maxPrice}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                if (value >= minPrice) setMaxPrice(value);
+              }}
+            />
+          </div>
+
+        </div>
       </section>
 
       <section className="cars-section" id="cars">
@@ -100,11 +159,26 @@ function Home() {
 
         <div className="cars-grid">
           {cars
-            .filter((car) =>
-              `${car.brand} ${car.model}`
+            .filter((car) => {
+              const matchesSearch = `${car.brand} ${car.model}`
                 .toLowerCase()
-                .includes(search.toLowerCase())
-            )
+                .includes(search.toLowerCase());
+
+              const matchesFuel = !fuelFilter || car.fuelType === fuelFilter;
+
+              const matchesTransmission =
+                !transmissionFilter || car.transmission === transmissionFilter;
+
+              const matchesPrice =
+                car.price >= minPrice && car.price <= maxPrice;
+
+              return (
+                matchesSearch &&
+                matchesFuel &&
+                matchesTransmission &&
+                matchesPrice
+              );
+            })
             .map((car) => (
               <div className="car-card" key={car._id}>
                 <img src={car.image} alt={car.brand} />
