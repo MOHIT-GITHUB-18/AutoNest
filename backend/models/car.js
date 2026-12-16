@@ -16,12 +16,16 @@ const carSchema = new mongoose.Schema({
         default: true
     },
     bookings: [
-    {
-        customerName: String,
-        phone: String,
-        date: Date
-    }
-]
+        {
+            customerName: String,
+            phone: String,
+            date: Date,
+            status: {
+                type: String,
+                default: "Pending"
+            }
+        }
+    ]
 });
 
 module.exports = mongoose.model("Car", carSchema);

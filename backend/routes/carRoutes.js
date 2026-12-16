@@ -22,6 +22,9 @@ router.get("/bookings", async (req, res) => {
 
         const bookings = cars.flatMap((car) =>
             car.bookings.map((booking) => ({
+                carId: car._id,
+                bookingId: booking._id,
+                status: booking.status,
                 carName: `${car.brand} ${car.model}`,
                 customerName: booking.customerName,
                 phone: booking.phone,
@@ -94,6 +97,32 @@ router.get("/:id", async (req, res) => {
         res.json(car);
     } catch (error) {
         res.status(500).json({ message: "Failed to fetch car" });
+    }
+});
+
+// Update booking status
+router.put("/:carId/bookings/:bookingId", async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        const car = await Car.findById(req.params.carId);
+
+        if (!car) {
+            return res.status(404).json({ message: "Car not found" });
+        }
+
+        const booking = car.bookings.id(req.params.bookingId);
+
+        if (!booking) {
+            return res.status(404).json({ message: "Booking not found" });
+        }
+
+        booking.status = status;
+        await car.save();
+
+        res.json({ message: "Booking status updated successfully" });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to update booking status" });
     }
 });
 

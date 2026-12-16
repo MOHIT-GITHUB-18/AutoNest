@@ -14,9 +14,11 @@ function App() {
     description: "",
     image: ""
   });
+
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [bookings, setBookings] = useState([]);
+
   useEffect(() => {
     const fetchBookings = async () => {
       try {
@@ -45,7 +47,6 @@ function App() {
   const handleChange = (e) => {
     setCar({ ...car, [e.target.name]: e.target.value });
   };
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -125,6 +126,40 @@ function App() {
     }
   };
 
+  // Update booking status
+  const updateBookingStatus = async (booking, status) => {
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/cars/${booking.carId}/bookings/${booking.bookingId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ status })
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert(data.message);
+
+        setBookings((prevBookings) =>
+          prevBookings.map((item) =>
+            item.bookingId === booking.bookingId
+              ? { ...item, status }
+              : item
+          )
+        );
+      } else {
+        alert(data.message);
+      }
+    } catch (error) {
+      alert("Failed to update booking status");
+    }
+  };
+
   return (
     <div className="admin-container">
       <h1>AutoNest Admin</h1>
@@ -169,32 +204,42 @@ function App() {
             <p>Year: {item.year}</p>
             <p>Price: ₹{item.price}</p>
             <p>Kilometers: {item.kilometers}</p>
+
             <button onClick={() => handleEdit(item)}>
               Edit
             </button>
+
             <button onClick={() => handleDelete(item._id)}>
               Delete
             </button>
           </div>
         ))}
-
-        <h2>Test Drive Bookings</h2>
-
-        {bookings.length === 0 ? (
-          <p>No bookings yet.</p>
-        ) : (
-          bookings.map((booking, index) => (
-            <div key={index}>
-              <h3>{booking.carName}</h3>
-              <p>Customer: {booking.customerName}</p>
-              <p>Phone: {booking.phone}</p>
-              <p>Date: {new Date(booking.date).toLocaleDateString()}</p>
-            </div>
-          ))
-        )}
       </div>
-    </div>
 
+      <h2>Test Drive Bookings</h2>
+
+      {bookings.length === 0 ? (
+        <p>No bookings yet.</p>
+      ) : (
+        bookings.map((booking, index) => (
+          <div key={index}>
+            <h3>{booking.carName}</h3>
+            <p>Customer: {booking.customerName}</p>
+            <p>Phone: {booking.phone}</p>
+            <p>Date: {new Date(booking.date).toLocaleDateString()}</p>
+            <p>Status: {booking.status}</p>
+
+            <button onClick={() => updateBookingStatus(booking, "Confirmed")}>
+              Confirm
+            </button>
+
+            <button onClick={() => updateBookingStatus(booking, "Cancelled")}>
+              Cancel
+            </button>
+          </div>
+        ))
+      )}
+    </div>
   );
 }
 
