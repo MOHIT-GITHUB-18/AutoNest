@@ -14,7 +14,14 @@ const carSchema = new mongoose.Schema({
     available: {
         type: Boolean,
         default: true
+    },
+    bookings: [
+    {
+        customerName: String,
+        phone: String,
+        date: Date
     }
+]
 });
 
 module.exports = mongoose.model("Car", carSchema);

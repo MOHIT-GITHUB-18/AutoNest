@@ -3,6 +3,7 @@ const express = require("express");
 const carRoutes = require("./routes/carRoutes");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const userRoutes = require("./routes/userRoutes");
 
 const connectDB = require("./config/db");
 
@@ -14,7 +15,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/cars", carRoutes);
-
+app.use("/api/users", userRoutes);
 // Test route
 app.get("/", (req, res) => {
     res.send("AutoNest Backend is running!");

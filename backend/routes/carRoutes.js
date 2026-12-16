@@ -60,4 +60,47 @@ router.put("/:id", async (req, res) => {
     }
 });
 
+// Get a single car by ID
+router.get("/:id", async (req, res) => {
+    try {
+        const car = await Car.findById(req.params.id);
+
+        if (!car) {
+            return res.status(404).json({ message: "Car not found" });
+        }
+
+        res.json(car);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to fetch car" });
+    }
+});
+
+// Book a test drive
+router.post("/:id/book", async (req, res) => {
+    try {
+        const { customerName, phone, date } = req.body;
+
+        const car = await Car.findById(req.params.id);
+
+        if (!car) {
+            return res.status(404).json({ message: "Car not found" });
+        }
+
+        car.bookings.push({
+            customerName,
+            phone,
+            date
+        });
+
+        await car.save();
+
+        res.status(201).json({
+            message: "Test drive booked successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: "Booking failed" });
+    }
+});
+
 module.exports = router;
