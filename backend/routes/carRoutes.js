@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const Car = require("../models/car");
+const authMiddleware = require("../middleware/authMiddleware");
 
 // Get all cars
 router.get("/", async (req, res) => {
@@ -76,7 +77,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // Book a test drive
-router.post("/:id/book", async (req, res) => {
+router.post("/:id/book", authMiddleware, async (req, res) => {
     try {
         const { customerName, phone, date } = req.body;
 

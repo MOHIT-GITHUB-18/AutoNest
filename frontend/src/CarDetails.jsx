@@ -27,38 +27,43 @@ function CarDetails() {
   }
 
   const handleBooking = async (e) => {
-  e.preventDefault();
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/cars/${id}/book`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(booking)
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message);
+    if (!localStorage.getItem("token")) {
+      alert("Please login first to book a test drive.");
+      return;
     }
+    e.preventDefault();
 
-    alert("Test drive booked successfully!");
+    try {
+      const response = await fetch( 
+        `http://localhost:5000/api/cars/${id}/book`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          },
+          body: JSON.stringify(booking)
+        }
+      );
 
-    setBooking({
-      customerName: "",
-      phone: "",
-      date: ""
-    });
+      const data = await response.json();
 
-  } catch (error) {
-    alert(error.message);
-  }
-};
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
+      alert("Test drive booked successfully!");
+
+      setBooking({
+        customerName: "",
+        phone: "",
+        date: ""
+      });
+
+    } catch (error) {
+      alert(error.message);
+    }
+  };
   return (
     <div className="details-page">
       <div className="details-container">
@@ -85,41 +90,41 @@ function CarDetails() {
           <h3>Description</h3>
           <p className="details-description">{car.description}</p>
 
-<h3>Book a Test Drive</h3>
+          <h3>Book a Test Drive</h3>
 
-<form onSubmit={handleBooking} className="booking-form">
-  <input
-    type="text"
-    placeholder="Your Name"
-    value={booking.customerName}
-    onChange={(e) =>
-      setBooking({ ...booking, customerName: e.target.value })
-    }
-    required
-  />
+          <form onSubmit={handleBooking} className="booking-form">
+            <input
+              type="text"
+              placeholder="Your Name"
+              value={booking.customerName}
+              onChange={(e) =>
+                setBooking({ ...booking, customerName: e.target.value })
+              }
+              required
+            />
 
-  <input
-    type="tel"
-    placeholder="Phone Number"
-    value={booking.phone}
-    onChange={(e) =>
-      setBooking({ ...booking, phone: e.target.value })
-    }
-    required
-  />
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              value={booking.phone}
+              onChange={(e) =>
+                setBooking({ ...booking, phone: e.target.value })
+              }
+              required
+            />
 
-  <input
-    type="date"
-    value={booking.date}
-    min={new Date().toISOString().split("T")[0]}
-    onChange={(e) =>
-      setBooking({ ...booking, date: e.target.value })
-    }
-    required
-  />
+            <input
+              type="date"
+              value={booking.date}
+              min={new Date().toISOString().split("T")[0]}
+              onChange={(e) =>
+                setBooking({ ...booking, date: e.target.value })
+              }
+              required
+            />
 
-  <button type="submit">Book Test Drive</button>
-</form>
+            <button type="submit">Book Test Drive</button>
+          </form>
 
         </div>
       </div>

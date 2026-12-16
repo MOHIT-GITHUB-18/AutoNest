@@ -6,7 +6,13 @@ const userSchema = new mongoose.Schema({
         type: String,
         unique: true
     },
-    password: String
+    password: String,
+    wishlist: [
+    {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Car"
+    }
+]
 });
 
 module.exports = mongoose.model("User", userSchema);
