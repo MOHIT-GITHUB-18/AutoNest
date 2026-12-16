@@ -67,6 +67,7 @@ function Home() {
           <a href="/">Home</a>
           <a href="#cars">Explore Cars</a>
           <Link to="/wishlist">My Wishlist</Link>
+          <Link to="/my-bookings">My Bookings</Link>
           <a href="/admin">Admin</a>
         </div>
 

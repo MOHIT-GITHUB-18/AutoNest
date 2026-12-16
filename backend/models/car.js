@@ -18,6 +18,10 @@ const carSchema = new mongoose.Schema({
     bookings: [
         {
             customerName: String,
+            customerId: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "User"
+            },
             phone: String,
             date: Date,
             status: {

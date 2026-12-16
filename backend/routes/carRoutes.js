@@ -40,6 +40,28 @@ router.get("/bookings", async (req, res) => {
     }
 });
 
+// Get logged-in customer's bookings
+router.get("/my-bookings", authMiddleware, async (req, res) => {
+    try {
+        const cars = await Car.find({ "bookings.customerId": req.userId });
+
+        const bookings = cars.flatMap((car) =>
+            car.bookings
+                .filter((booking) => booking.customerId?.toString() === req.userId)
+                .map((booking) => ({
+                    carId: car._id,
+                    carName: `${car.brand} ${car.model}`,
+                    date: booking.date,
+                    status: booking.status
+                }))
+        );
+
+        res.json(bookings);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to fetch booking history" });
+    }
+});
+
 // Add a new car
 router.post("/", async (req, res) => {
     try {
@@ -137,7 +159,12 @@ router.post("/:id/book", authMiddleware, async (req, res) => {
             return res.status(404).json({ message: "Car not found" });
         }
 
-        car.bookings.push({ customerName, phone, date });
+        car.bookings.push({
+            customerName,
+            customerId: req.userId,
+            phone,
+            date
+        });
         await car.save();
 
         res.status(201).json({
