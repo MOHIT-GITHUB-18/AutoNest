@@ -318,3 +318,153 @@ body {
     grid-column: span 1;
   }
 }
+
+
+/* Delete booking cross button */
+.booking-card {
+    position: relative;
+}
+
+.booking-delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.booking-delete-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.booking-card {
+    position: relative;
+}
+
+.booking-header {
+    padding-right: 35px;
+}
+
+.booking-delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f1f1;
+    color: #777;
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.booking-delete-btn:hover {
+    background: #e0e0e0;
+    color: #333;
+}
+/* Dark background covering the entire page */
+.booking-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    animation: booking-modal-overlay 0.1s ease-out;
+}
+
+/* Center popup */
+.booking-delete-modal {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 13px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+    animation: bookingPopup 0.1s ease-out;
+}
+
+.booking-delete-modal h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+    color: #222;
+}
+
+.booking-delete-modal p {
+    margin: 0 0 25px;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.booking-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.booking-modal-actions button {
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.booking-modal-cancel {
+    background: white;
+    border: 1px solid #ddd;
+    color: #444;
+}
+
+.booking-modal-delete {
+    background: white;
+    border: 1px solid #f0caca;
+    color: #dc2626;
+}
+
+.booking-modal-delete:hover {
+    background: #fff1f1;
+}
+
+@keyframes bookingPopup {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes booking-modal-overlay {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

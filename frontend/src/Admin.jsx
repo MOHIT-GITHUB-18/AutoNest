@@ -24,19 +24,21 @@ function App() {
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [bookings, setBookings] = useState([]);
+  const [bookingToDelete, setBookingToDelete] = useState(null);
+  const [deletingBooking, setDeletingBooking] = useState(false);
 
   // Fetch bookings
-  useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const response = await fetch("http://localhost:5000/api/cars/bookings");
-        const data = await response.json();
-        setBookings(data);
-      } catch (error) {
-        console.log("Failed to fetch bookings", error);
-      }
-    };
+  const fetchBookings = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/cars/bookings");
+      const data = await response.json();
+      setBookings(data);
+    } catch (error) {
+      console.log("Failed to fetch bookings", error);
+    }
+  };
 
+  useEffect(() => {
     fetchBookings();
   }, []);
 
@@ -205,6 +207,40 @@ function App() {
       }
     } catch (error) {
       alert("Failed to update booking status");
+    }
+  };
+
+  // Permanently delete a booking
+  const handleDeleteBooking = async () => {
+    if (!bookingToDelete || deletingBooking) return;
+
+    setDeletingBooking(true);
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/cars/${bookingToDelete.carId}/bookings/${bookingToDelete.bookingId}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete booking");
+      }
+
+      setBookings((prevBookings) =>
+        prevBookings.filter(
+          (item) => item.bookingId !== bookingToDelete.bookingId
+        )
+      );
+
+      setBookingToDelete(null);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingBooking(false);
     }
   };
 
@@ -419,6 +455,17 @@ function App() {
           <div className="bookings-grid">
             {bookings.map((booking) => (
               <div className="booking-card" key={booking.bookingId}>
+
+                <button
+                  type="button"
+                  className="booking-delete-btn"
+                  onClick={() => setBookingToDelete(booking)}
+                  title="Delete booking"
+                  aria-label="Delete booking"
+                >
+                  ×
+                </button>
+
                 <div className="booking-header">
                   <h3>{booking.carName}</h3>
                   <span className={`booking-status ${booking.status?.toLowerCase()}`}>
@@ -457,6 +504,40 @@ function App() {
           </div>
         )}
       </div>
+
+      {/* Delete Booking Confirmation Modal */}
+      {bookingToDelete && (
+        <div className="booking-modal-overlay">
+          <div className="booking-delete-modal">
+            <h2>Delete Booking?</h2>
+
+            <p>
+              Are you sure you want to permanently delete the test drive
+              booking for <strong>{bookingToDelete.carName}</strong>?
+            </p>
+
+            <div className="booking-modal-actions">
+              <button
+                type="button"
+                className="booking-modal-cancel"
+                onClick={() => setBookingToDelete(null)}
+                disabled={deletingBooking}
+              >
+                Keep Booking
+              </button>
+
+              <button
+                type="button"
+                className="booking-modal-delete"
+                onClick={handleDeleteBooking}
+                disabled={deletingBooking}
+              >
+                {deletingBooking ? "Deleting..." : "Delete Booking"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

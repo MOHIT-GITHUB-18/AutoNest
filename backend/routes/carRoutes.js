@@ -174,6 +174,35 @@ router.put("/:carId/bookings/:bookingId", async (req, res) => {
     }
 });
 
+
+// Permanently delete a test drive booking
+router.delete("/:carId/bookings/:bookingId", async (req, res) => {
+    try {
+        const car = await Car.findById(req.params.carId);
+
+        if (!car) {
+            return res.status(404).json({ message: "Car not found" });
+        }
+
+        const booking = car.bookings.id(req.params.bookingId);
+
+        if (!booking) {
+            return res.status(404).json({ message: "Booking not found" });
+        }
+
+        booking.deleteOne();
+        await car.save();
+
+        res.json({ message: "Booking deleted successfully" });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to delete booking"
+        });
+    }
+});
+
+
 // Book a test drive
 router.post("/:id/book", authMiddleware, async (req, res) => {
     try {

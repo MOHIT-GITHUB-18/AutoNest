@@ -1,4 +1,7 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./Navbar";
+
 import Admin from "./Admin";
 import Home from "./Home";
 import CarDetails from "./CarDetails";
@@ -11,6 +14,8 @@ import Profile from "./Profile";
 function App() {
   return (
     <BrowserRouter>
+      <Navbar />
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/admin" element={<Admin />} />

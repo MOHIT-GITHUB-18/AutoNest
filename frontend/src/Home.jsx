@@ -4,9 +4,6 @@ import { Link } from "react-router-dom";
 import "./Home.css";
 
 function Home() {
-  const [loggedUser, setLoggedUser] = useState(
-    JSON.parse(localStorage.getItem("user"))
-  );
 
   const [cars, setCars] = useState([]);
   const [search, setSearch] = useState("");
@@ -48,7 +45,9 @@ function Home() {
     silver: "#c0c0c0",
     grey: "#808080",
     gray: "#808080",
+    teal: "#154F74",
     green: "#16a34a",
+    "lemon": "#bedd0e",
     yellow: "#eab308",
     orange: "#f97316",
     brown: "#8b4513",
@@ -69,13 +68,6 @@ function Home() {
         : [...previous, value]
     );
   };
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setLoggedUser(null);
-  };
-
   useEffect(() => {
     const fetchCars = async () => {
       try {
@@ -157,36 +149,6 @@ function Home() {
   return (
     <div className="marketplace-page">
 
-      {/* Navbar */}
-      <nav className="marketplace-navbar">
-        <Link to="/" className="marketplace-logo">
-          AutoNest
-        </Link>
-
-        <div className="marketplace-nav-links">
-          <Link to="/">Home</Link>
-          <a href="#cars">Explore Cars</a>
-          <Link to="/wishlist">My Wishlist</Link>
-          <Link to="/my-bookings">My Bookings</Link>
-          <Link to="/admin">Admin</Link>
-        </div>
-
-        <div className="marketplace-account">
-          {loggedUser ? (
-            <>
-              <span>Welcome, {loggedUser.name}</span>
-              <Link to="/profile">My Profile</Link>
-              <button onClick={handleLogout}>Logout</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Login</Link>
-              <Link to="/signup">Signup</Link>
-            </>
-          )}
-        </div>
-      </nav>
-
       {/* Main Layout */}
       <div className="marketplace-layout">
 
@@ -259,6 +221,34 @@ function Home() {
 
           </div>
 
+           {/* Color */}
+          <div className="filter-group">
+            <h3>Color</h3>
+
+            <div className="sidebar-colors">
+              {availableColors.map((color) => (
+                <button
+                  key={color}
+                  title={color}
+                  aria-label={`Filter by ${color}`}
+                  className={colorFilter === color ? "active" : ""}
+                  style={{
+                    backgroundColor: getColorCode(color)
+                  }}
+                  onClick={() =>
+                    setColorFilter(
+                      colorFilter === color ? "" : color
+                    )
+                  }
+                />
+              ))}
+            </div>
+
+            <p className="selected-color">
+              {colorFilter || "All Colors"}
+            </p>
+          </div>
+
           {/* Fuel Type */}
           <div className="filter-group">
             <h3>Fuel Type</h3>
@@ -316,34 +306,6 @@ function Home() {
                 {item}
               </label>
             ))}
-          </div>
-
-          {/* Color */}
-          <div className="filter-group">
-            <h3>Color</h3>
-
-            <div className="sidebar-colors">
-              {availableColors.map((color) => (
-                <button
-                  key={color}
-                  title={color}
-                  aria-label={`Filter by ${color}`}
-                  className={colorFilter === color ? "active" : ""}
-                  style={{
-                    backgroundColor: getColorCode(color)
-                  }}
-                  onClick={() =>
-                    setColorFilter(
-                      colorFilter === color ? "" : color
-                    )
-                  }
-                />
-              ))}
-            </div>
-
-            <p className="selected-color">
-              {colorFilter || "All Colors"}
-            </p>
           </div>
 
           {/* Safety and Features */}

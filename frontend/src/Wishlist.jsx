@@ -1,13 +1,39 @@
+
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import "./Wishlist.css";
 
 function Wishlist() {
   const [cars, setCars] = useState([]);
 
   useEffect(() => {
     const fetchWishlist = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/users/wishlist",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`
+            }
+          }
+        );
+
+        const data = await response.json();
+        setCars(data);
+      } catch (error) {
+        console.error("Failed to fetch wishlist:", error);
+      }
+    };
+
+    fetchWishlist();
+  }, []);
+
+  const handleRemove = async (carId) => {
+    try {
       const response = await fetch(
-        "http://localhost:5000/api/users/wishlist",
+        `http://localhost:5000/api/users/wishlist/${carId}`,
         {
+          method: "DELETE",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
           }
@@ -15,43 +41,91 @@ function Wishlist() {
       );
 
       const data = await response.json();
-      setCars(data);
-    };
+      alert(data.message);
 
-    fetchWishlist();
-  }, []);
+      setCars((previous) =>
+        previous.filter((item) => item._id !== carId)
+      );
+    } catch (error) {
+      alert("Something went wrong");
+    }
+  };
 
   return (
-    <div>
-      <h1>My Wishlist</h1>
+    <div className="wishlist-page">
+      <div className="wishlist-container">
 
-      {cars.map((car) => (
-        <div key={car._id}>
-          <h2>{car.brand} {car.model}</h2>
-          <p>₹{car.price.toLocaleString("en-IN")}</p>
-          <img src={car.image} alt={car.brand} width="200" />
-          <button
-            onClick={async () => {
-              const response = await fetch(
-                `http://localhost:5000/api/users/wishlist/${car._id}`,
-                {
-                  method: "DELETE",
-                  headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`
-                  }
-                }
-              );
+        <div className="wishlist-heading">
+          <div>
+            <h1>My Wishlist</h1>
+            <p>Your saved cars, all in one place.</p>
+          </div>
 
-              const data = await response.json();
-              alert(data.message);
-
-              setCars(cars.filter((item) => item._id !== car._id));
-            }}
-          >
-            Remove from Wishlist
-          </button>
+          <span>{cars.length} Saved Cars</span>
         </div>
-      ))}
+
+        {cars.length === 0 ? (
+          <div className="wishlist-empty">
+            <h2>Your wishlist is empty</h2>
+            <p>You haven't saved any cars yet.</p>
+            <Link to="/" className="wishlist-explore-button">
+              Explore Cars
+            </Link>
+          </div>
+        ) : (
+          <div className="wishlist-grid">
+            {cars.map((car) => (
+              <div className="wishlist-card" key={car._id}>
+
+                <div className="wishlist-image">
+                  <img
+                    src={car.image}
+                    alt={`${car.brand} ${car.model}`}
+                  />
+                </div>
+
+                <div className="wishlist-card-info">
+
+                  <div className="wishlist-title-price">
+                    <h3>{car.year} {car.brand} {car.model}</h3>
+                    <h3>₹{car.price.toLocaleString("en-IN")}</h3>
+                  </div>
+
+                  <p className="wishlist-fuel">
+                    {car.fuelType} | {car.transmission}
+                  </p>
+
+                  <div className="wishlist-meta">
+                    <span>
+                      {car.kilometers.toLocaleString("en-IN")} km
+                    </span>
+                    <span>{car.bodyType || "Car"}</span>
+                    <span>{car.owner || "Owner N/A"}</span>
+                  </div>
+
+                  <div className="wishlist-actions">
+                    <Link
+                      to={`/car/${car._id}`}
+                      className="wishlist-details-button"
+                    >
+                      View Details
+                    </Link>
+
+                    <button
+                      className="wishlist-remove-button"
+                      onClick={() => handleRemove(car._id)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
