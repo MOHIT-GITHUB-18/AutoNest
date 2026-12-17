@@ -1,7 +1,11 @@
 
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./Signup.css";
 
 function Signup() {
+  const navigate = useNavigate();
+
   const [user, setUser] = useState({
     name: "",
     email: "",
@@ -31,6 +35,7 @@ function Signup() {
       }
 
       alert("Account created successfully!");
+      navigate("/login");
 
     } catch (error) {
       alert(error.message);
@@ -38,38 +43,69 @@ function Signup() {
   };
 
   return (
-    <div>
-      <h1>Create Account</h1>
+    <div className="signup-page">
+      <div className="signup-card">
 
-      <form onSubmit={handleSignup}>
-        <input
-          name="name"
-          placeholder="Your Name"
-          value={user.name}
-          onChange={handleChange}
-          required
-        />
+        <Link to="/" className="signup-logo">
+          AutoNest<span>.</span>
+        </Link>
 
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={user.email}
-          onChange={handleChange}
-          required
-        />
+        <div className="signup-heading">
+          <h1>Create Account</h1>
+          <p>Join AutoNest and find your next car.</p>
+        </div>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={user.password}
-          onChange={handleChange}
-          required
-        />
+        <form onSubmit={handleSignup} className="signup-form">
 
-        <button type="submit">Sign Up</button>
-      </form>
+          <div className="signup-input-group">
+            <label>Full Name</label>
+            <input
+              name="name"
+              type="text"
+              placeholder="Enter your name"
+              value={user.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="signup-input-group">
+            <label>Email Address</label>
+            <input
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              value={user.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="signup-input-group">
+            <label>Password</label>
+            <input
+              name="password"
+              type="password"
+              placeholder="Create a password"
+              value={user.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <button type="submit" className="signup-submit-button">
+            Create Account
+          </button>
+
+        </form>
+
+        <div className="signup-footer">
+          <p>
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
+        </div>
+
+      </div>
     </div>
   );
 }

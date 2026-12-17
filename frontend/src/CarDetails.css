@@ -1,129 +1,500 @@
 
+* {
+  box-sizing: border-box;
+}
+
 .details-page {
   min-height: 100vh;
-  padding: 50px 8%;
-  background: #f8f9fb;
-  font-family: Arial, sans-serif;
+  padding: 35px 8%;
+  background: #f7f7f8;
+  font-family: 'Poppins', sans-serif;
   color: #222;
 }
 
 .details-container {
   max-width: 1100px;
   margin: auto;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 40px;
   background: white;
-  padding: 30px;
-  border-radius: 12px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.details-image-wrapper {
+  width: 100%;
+  height: 440px;
+  background: #f5f5f5;
 }
 
 .details-image {
   width: 100%;
-  height: 400px;
-  object-fit: cover;
-  border-radius: 10px;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
-.details-info h1 {
-  font-size: 32px;
-  margin-top: 0;
+.details-info {
+  padding: 30px 35px;
+}
+
+.details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.details-heading h1 {
+  font-size: 27px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.details-subtitle {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+
+.details-wishlist-button {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e5e5e5;
+  border-radius: 50%;
+  background: white;
+  font-size: 27px;
+  color: #555;
+  cursor: pointer;
+}
+
+.details-wishlist-button:hover {
+  color: #2563eb;
+  border-color: #2563eb;
+}
+
+.details-price-section {
+  margin: 22px 0;
 }
 
 .details-price {
-  font-size: 30px;
   color: #2563eb;
-  margin: 20px 0;
+  font-size: 30px;
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.details-price-section span {
+  color: #888;
+  font-size: 12px;
+}
+
+.details-section {
+  margin-top: 25px;
+}
+
+.details-section h3,
+.details-booking-section h3 {
+  font-size: 17px;
+  margin: 0 0 14px;
+  font-weight: 600;
 }
 
 .details-specs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin: 25px 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
 
-.details-specs p {
+.details-spec-item {
   background: #f4f5f7;
+  border-radius: 8px;
   padding: 15px;
-  border-radius: 7px;
-}
-
-.details-description {
-  line-height: 1.6;
-  color: #666;
-}
-
-@media (max-width: 700px) {
-  .details-container {
-    grid-template-columns: 1fr;
-  }
-
-  .details-image {
-    height: 250px;
-  }
-}
-.booking-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 15px;
+  gap: 7px;
+  min-width: 0;
 }
 
-.booking-form input {
-  padding: 13px;
-  border: 1px solid #ddd;
-  border-radius: 7px;
-  font-size: 15px;
+.details-spec-item span {
+  color: #777;
+  font-size: 12px;
 }
 
-.booking-form button {
-  padding: 14px;
-  border: none;
-  border-radius: 7px;
-  background: #2563eb;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.booking-form button:hover {
-  background: #1d4ed8;
+.details-spec-item strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .car-color-details {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 12px 0;
-}
-
-.car-color-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-size: 14px;
+  text-transform: capitalize;
 }
 
 .car-color-circle {
-  width: 44px;
-  height: 22px;
-  border-radius: 10%;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
   display: inline-block;
+}
+
+.details-muted {
+  color: #888;
+  font-size: 13px;
 }
 
 .car-feature-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
   padding: 0;
-  margin: 12px 0 20px;
+  margin: 0;
   list-style: none;
 }
 
 .car-feature-list li {
   background: #f1f5f9;
-  color: #333;
-  padding: 8px 13px;
+  color: #444;
+  padding: 9px 13px;
   border-radius: 7px;
+  font-size: 13px;
+}
+
+.details-description {
+  line-height: 1.8;
+  color: #666;
   font-size: 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Test Drive Booking */
+.details-booking-section {
+  margin-top: 30px;
+  padding: 22px;
+  background: #f8f9fb;
+  border: 1px solid #eee;
+  border-radius: 10px;
+}
+
+.details-booking-section > p {
+  font-size: 13px;
+  color: #777;
+  margin: -5px 0 18px;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-form input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  background: white;
+}
+
+.booking-form input:focus {
+  border-color: #2563eb;
+}
+
+.booking-form button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.booking-form button:hover {
+  background: #1d4ed8;
+}
+
+.details-loading {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+}
+
+/* Mobile Responsive */
+@media (max-width: 700px) {
+  .details-page {
+    padding: 12px 12px 25px;
+  }
+
+  .details-container {
+    border-radius: 12px;
+  }
+
+  .details-image-wrapper {
+    height: 240px;
+  }
+
+  .details-image {
+    object-fit: contain;
+  }
+
+  .details-info {
+    padding: 20px 17px;
+  }
+
+  .details-heading h1 {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .details-subtitle {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .details-wishlist-button {
+    width: 37px;
+    height: 37px;
+    font-size: 23px;
+  }
+
+  .details-price-section {
+    margin: 18px 0 22px;
+  }
+
+  .details-price {
+    font-size: 26px;
+  }
+
+  .details-section {
+    margin-top: 23px;
+  }
+
+  .details-section h3,
+  .details-booking-section h3 {
+    font-size: 16px;
+  }
+
+  .details-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .details-spec-item {
+    padding: 12px;
+    min-height: 72px;
+  }
+
+  .details-spec-item span {
+    font-size: 11px;
+  }
+
+  .details-spec-item strong {
+    font-size: 12px;
+  }
+
+  .car-feature-list {
+    gap: 8px;
+  }
+
+  .car-feature-list li {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .details-description {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .details-booking-section {
+    margin-top: 25px;
+    padding: 17px;
+  }
+
+  .booking-form input {
+    padding: 13px;
+    font-size: 13px;
+  }
+
+  .booking-form button {
+    padding: 15px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .details-image-wrapper {
+    height: 210px;
+  }
+
+  .details-info {
+    padding: 16px 13px;
+  }
+
+  .details-heading h1 {
+    font-size: 18px;
+  }
+
+  .details-price {
+    font-size: 23px;
+  }
+}
+
+/* Desktop Car Details Layout */
+@media (min-width: 701px) {
+  .details-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    overflow: hidden;
+  }
+
+  .details-image-wrapper {
+    height: 440px;
+    background: #f5f5f5;
+  }
+
+  .details-image {
+    object-fit: contain;
+  }
+
+  .details-info {
+    padding: 30px;
+    min-width: 0;
+  }
+
+  .details-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .details-booking-section {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Keep Mobile Layout Unchanged */
+@media (max-width: 700px) {
+  .details-container {
+    display: block;
+  }
+
+  .details-image-wrapper {
+    height: 240px;
+  }
+
+  .details-info {
+    padding: 20px 17px;
+  }
+}
+
+/* Desktop Spinny-Style Layout */
+@media (min-width: 701px) {
+
+  .details-page {
+    padding: 35px 4%;
+    background: #f8f9fb;
+  }
+
+  .details-container {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 25px;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    align-items: start;
+    overflow: visible;
+  }
+
+  /* Sticky Car Image */
+  .details-image-wrapper {
+    position: sticky;
+    top: 90px;
+    align-self: start;
+    height: 520px;
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #eee;
+  }
+
+  .details-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+  }
+
+  /* Right Side Information */
+  .details-info {
+    min-width: 0;
+    background: white;
+    padding: 25px;
+    border: 1px solid #eee;
+    border-radius: 14px;
+  }
+
+  .details-info h1 {
+    font-size: 27px;
+    line-height: 1.3;
+  }
+
+  .details-price {
+    font-size: 29px;
+    margin: 18px 0;
+  }
+
+  .details-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .details-specs p {
+    margin: 0;
+    padding: 13px;
+    font-size: 14px;
+  }
+
+  .booking-form {
+    background: #f8f9fb;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 18px;
+  }
+}
+
+/* Keep Mobile Layout */
+@media (max-width: 700px) {
+  .details-image-wrapper {
+    width: 100%;
+    height: 240px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .details-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+  }
 }

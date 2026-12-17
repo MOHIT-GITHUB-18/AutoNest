@@ -468,3 +468,207 @@ body {
         opacity: 1;
     }
 }
+
+/* Login required screen */
+
+.access-required-page {
+    min-height: calc(100vh - 68px);
+    background: #f7f7f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.access-required-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    padding: 40px 35px;
+    border: 1px solid #eeeeee;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+}
+
+.access-required-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 50%;
+    font-size: 30px;
+}
+
+.access-required-card h1 {
+    font-size: 24px;
+    color: #222;
+    margin: 0 0 10px;
+}
+
+.access-required-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #777;
+    margin: 0 0 25px;
+}
+
+.access-required-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.access-required-actions a {
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.access-login-button {
+    background: #2563eb;
+    color: white;
+}
+
+.access-login-button:hover {
+    background: #1d4ed8;
+}
+
+.access-signup-button {
+    background: white;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.access-signup-button:hover {
+    background: #eff6ff;
+}
+
+@media (max-width: 480px) {
+    .access-required-card {
+        padding: 30px 22px;
+    }
+}
+
+
+/* Admin Notifications */
+
+.admin-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  max-width: calc(100% - 40px);
+  padding: 15px 18px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  animation: notificationSlide 0.25s ease;
+}
+
+.admin-notification.success {
+  border-left: 4px solid #16a34a;
+}
+
+.admin-notification.error {
+  border-left: 4px solid #dc2626;
+}
+
+.notification-icon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: bold;
+}
+
+.admin-notification.error .notification-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.admin-notification > button {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #888;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.admin-notification > button:hover {
+  color: #222;
+}
+
+/* Loading message */
+
+.admin-loading-message {
+  grid-column: span 2;
+  margin: 0;
+  color: #2563eb;
+  font-size: 14px;
+}
+
+/* Delete car button */
+
+.car-item .car-delete-btn {
+  background: #dc2626;
+}
+
+.car-item .car-delete-btn:hover {
+  background: #b91c1c;
+}
+
+/* Disabled buttons */
+
+.car-form button:disabled,
+.booking-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes notificationSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-notification {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    min-width: unset;
+    max-width: unset;
+  }
+
+  .admin-loading-message {
+    grid-column: span 1;
+  }
+}

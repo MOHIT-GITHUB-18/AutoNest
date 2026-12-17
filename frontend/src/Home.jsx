@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import "./Home.css";
 
 function Home() {
-
   const [cars, setCars] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -22,11 +21,11 @@ function Home() {
   const [minPriceInput, setMinPriceInput] = useState("0");
   const [maxPriceInput, setMaxPriceInput] = useState("2000000");
 
-  const safetyOptions = [
-    "Airbags",
-    "Fog Lamp",
-    "Hill Hold Control"
-  ];
+  // Mobile filter screen
+  const [activeFilter, setActiveFilter] = useState("");
+  const [draftFilters, setDraftFilters] = useState({});
+
+  const safetyOptions = ["Airbags", "Fog Lamp", "Hill Hold Control"];
 
   const featureOptions = [
     "Sunroof",
@@ -47,7 +46,7 @@ function Home() {
     gray: "#808080",
     teal: "#154F74",
     green: "#16a34a",
-    "lemon": "#bedd0e",
+    lemon: "#bedd0e",
     yellow: "#eab308",
     orange: "#f97316",
     brown: "#8b4513",
@@ -68,6 +67,7 @@ function Home() {
         : [...previous, value]
     );
   };
+
   useEffect(() => {
     const fetchCars = async () => {
       try {
@@ -144,15 +144,315 @@ function Home() {
     setSearch("");
     setMinPriceInput("0");
     setMaxPriceInput("2000000");
+    setDraftFilters({});
+    setActiveFilter("");
   };
+
+  // Open a mobile filter screen with current selections
+  const openFilter = (filterName) => {
+    setDraftFilters({
+      fuelFilter,
+      transmissionFilter,
+      bodyTypeFilter,
+      ownerFilter,
+      colorFilter,
+      safetyFilter: [...safetyFilter],
+      featuresFilter: [...featuresFilter],
+      minPriceInput,
+      maxPriceInput
+    });
+
+    setActiveFilter(filterName);
+  };
+
+  const updateDraft = (key, value) => {
+    setDraftFilters((previous) => ({
+      ...previous,
+      [key]: value
+    }));
+  };
+
+  const toggleDraftArray = (key, value) => {
+    setDraftFilters((previous) => ({
+      ...previous,
+      [key]: previous[key].includes(value)
+        ? previous[key].filter((item) => item !== value)
+        : [...previous[key], value]
+    }));
+  };
+
+  // Apply selections only when the user presses Apply
+  const applyMobileFilters = () => {
+    let min = Number(draftFilters.minPriceInput);
+    let max = Number(draftFilters.maxPriceInput);
+
+    if (draftFilters.minPriceInput === "" || !Number.isFinite(min)) {
+      min = 0;
+    }
+
+    if (draftFilters.maxPriceInput === "" || !Number.isFinite(max)) {
+      max = 2000000;
+    }
+
+    min = Math.max(0, Math.min(min, 2000000));
+    max = Math.max(0, Math.min(max, 2000000));
+
+    if (min > max) {
+      alert("Minimum price cannot be greater than maximum price.");
+      return;
+    }
+
+    setFuelFilter(draftFilters.fuelFilter);
+    setTransmissionFilter(draftFilters.transmissionFilter);
+    setBodyTypeFilter(draftFilters.bodyTypeFilter);
+    setOwnerFilter(draftFilters.ownerFilter);
+    setColorFilter(draftFilters.colorFilter);
+    setSafetyFilter(draftFilters.safetyFilter);
+    setFeaturesFilter(draftFilters.featuresFilter);
+
+    setMinPrice(min);
+    setMaxPrice(max);
+    setMinPriceInput(String(min));
+    setMaxPriceInput(String(max));
+
+    setActiveFilter("");
+  };
+
+  const filterTitles = {
+    price: "Price Range",
+    color: "Choose Color",
+    fuel: "Fuel Type",
+    transmission: "Transmission",
+    category: "Car Category",
+    more: "More Filters"
+  };
+
+  // Separate mobile filter screen
+  if (activeFilter) {
+    return (
+      <div className="mobile-filter-page">
+
+        <div className="mobile-filter-header">
+          <button onClick={() => setActiveFilter("")}>←</button>
+          <h2>{filterTitles[activeFilter]}</h2>
+          <button onClick={() => setActiveFilter("")}>✕</button>
+        </div>
+
+        <div className="mobile-filter-content">
+
+          {activeFilter === "price" && (
+            <div className="mobile-filter-section">
+              <h3>Set Your Budget</h3>
+              <p>Choose the price range for your car.</p>
+
+              <div className="mobile-price-inputs">
+                <div>
+                  <label>Minimum Price (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={draftFilters.minPriceInput}
+                    onChange={(e) =>
+                      updateDraft("minPriceInput", e.target.value)
+                    }
+                    placeholder="Minimum price"
+                  />
+                </div>
+
+                <div>
+                  <label>Maximum Price (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="2000000"
+                    value={draftFilters.maxPriceInput}
+                    onChange={(e) =>
+                      updateDraft("maxPriceInput", e.target.value)
+                    }
+                    placeholder="Maximum price"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeFilter === "color" && (
+            <div className="mobile-filter-section">
+              <h3>Select Color</h3>
+              <div className="mobile-color-options">
+                {availableColors.map((color) => (
+                  <button
+                    key={color}
+                    className={
+                      draftFilters.colorFilter === color ? "selected" : ""
+                    }
+                    onClick={() =>
+                      updateDraft(
+                        "colorFilter",
+                        draftFilters.colorFilter === color ? "" : color
+                      )
+                    }
+                  >
+                    <span style={{ backgroundColor: getColorCode(color) }} />
+                    {color}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeFilter === "fuel" && (
+            <div className="mobile-filter-section">
+              <h3>Select Fuel Type</h3>
+              {["Petrol", "Diesel", "CNG", "Electric"].map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="radio"
+                    name="mobile-fuel"
+                    checked={draftFilters.fuelFilter === item}
+                    onChange={() => updateDraft("fuelFilter", item)}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {activeFilter === "transmission" && (
+            <div className="mobile-filter-section">
+              <h3>Select Transmission</h3>
+              {["Automatic", "Manual"].map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="radio"
+                    name="mobile-transmission"
+                    checked={draftFilters.transmissionFilter === item}
+                    onChange={() =>
+                      updateDraft("transmissionFilter", item)
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {activeFilter === "category" && (
+            <div className="mobile-filter-section">
+              <h3>Select Car Category</h3>
+              {[
+                "Hatchback",
+                "Sedan",
+                "SUV",
+                "MUV",
+                "Coupe",
+                "Convertible",
+                "Pickup Truck"
+              ].map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="radio"
+                    name="mobile-category"
+                    checked={draftFilters.bodyTypeFilter === item}
+                    onChange={() =>
+                      updateDraft("bodyTypeFilter", item)
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {activeFilter === "more" && (
+            <div className="mobile-filter-section">
+              <h3>Number of Owners</h3>
+              {["1st Owner", "2nd Owner", "3rd Owner"].map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="radio"
+                    name="mobile-owner"
+                    checked={draftFilters.ownerFilter === item}
+                    onChange={() => updateDraft("ownerFilter", item)}
+                  />
+                </label>
+              ))}
+
+              <div className="mobile-filter-divider" />
+
+              <h3>Safety</h3>
+              {safetyOptions.map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="checkbox"
+                    checked={draftFilters.safetyFilter.includes(item)}
+                    onChange={() =>
+                      toggleDraftArray("safetyFilter", item)
+                    }
+                  />
+                </label>
+              ))}
+
+              <div className="mobile-filter-divider" />
+
+              <h3>Features</h3>
+              {featureOptions.map((item) => (
+                <label className="mobile-filter-option" key={item}>
+                  <span>{item}</span>
+                  <input
+                    type="checkbox"
+                    checked={draftFilters.featuresFilter.includes(item)}
+                    onChange={() =>
+                      toggleDraftArray("featuresFilter", item)
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+        </div>
+
+        <div className="mobile-filter-footer">
+          <button
+            className="mobile-filter-clear"
+            onClick={() => {
+              setDraftFilters({
+                ...draftFilters,
+                fuelFilter: "",
+                transmissionFilter: "",
+                bodyTypeFilter: "",
+                ownerFilter: "",
+                colorFilter: "",
+                safetyFilter: [],
+                featuresFilter: [],
+                minPriceInput: "0",
+                maxPriceInput: "2000000"
+              });
+            }}
+          >
+            Clear
+          </button>
+
+          <button
+            className="mobile-filter-apply"
+            onClick={applyMobileFilters}
+          >
+            Apply Filters
+          </button>
+        </div>
+
+      </div>
+    );
+  }
 
   return (
     <div className="marketplace-page">
-
-      {/* Main Layout */}
       <div className="marketplace-layout">
 
-        {/* Left Sidebar */}
+        {/* Desktop Filter Sidebar */}
         <aside className="filter-sidebar">
 
           <div className="filter-heading">
@@ -160,23 +460,18 @@ function Home() {
             <button onClick={clearFilters}>Clear All</button>
           </div>
 
-          {/* Price Range - At the Top */}
           <div className="filter-group price-input-group">
             <h3>Price Range</h3>
-
-
             <div className="price-inputs">
               <div>
                 <label>Minimum Price</label>
                 <input
                   type="number"
                   min="0"
-                  placeholder="Min price"
                   value={minPriceInput}
                   onChange={(e) => {
                     const value = e.target.value;
                     setMinPriceInput(value);
-
                     if (value !== "" && Number(value) <= maxPrice) {
                       setMinPrice(Number(value));
                     }
@@ -195,12 +490,10 @@ function Home() {
                 <input
                   type="number"
                   min="0"
-                  placeholder="Max price"
                   value={maxPriceInput}
                   onChange={(e) => {
                     const value = e.target.value;
                     setMaxPriceInput(value);
-
                     if (
                       value !== "" &&
                       Number(value) >= minPrice &&
@@ -218,13 +511,10 @@ function Home() {
                 />
               </div>
             </div>
-
           </div>
 
-           {/* Color */}
           <div className="filter-group">
             <h3>Color</h3>
-
             <div className="sidebar-colors">
               {availableColors.map((color) => (
                 <button
@@ -232,27 +522,18 @@ function Home() {
                   title={color}
                   aria-label={`Filter by ${color}`}
                   className={colorFilter === color ? "active" : ""}
-                  style={{
-                    backgroundColor: getColorCode(color)
-                  }}
+                  style={{ backgroundColor: getColorCode(color) }}
                   onClick={() =>
-                    setColorFilter(
-                      colorFilter === color ? "" : color
-                    )
+                    setColorFilter(colorFilter === color ? "" : color)
                   }
                 />
               ))}
             </div>
-
-            <p className="selected-color">
-              {colorFilter || "All Colors"}
-            </p>
+            <p className="selected-color">{colorFilter || "All Colors"}</p>
           </div>
 
-          {/* Fuel Type */}
           <div className="filter-group">
             <h3>Fuel Type</h3>
-
             {["Petrol", "Diesel", "CNG", "Electric"].map((item) => (
               <label key={item}>
                 <input
@@ -266,10 +547,8 @@ function Home() {
             ))}
           </div>
 
-          {/* Transmission */}
           <div className="filter-group">
             <h3>Transmission</h3>
-
             {["Automatic", "Manual"].map((item) => (
               <label key={item}>
                 <input
@@ -283,10 +562,8 @@ function Home() {
             ))}
           </div>
 
-          {/* Car Category */}
           <div className="filter-group">
             <h3>Car Category</h3>
-
             {[
               "Hatchback",
               "Sedan",
@@ -308,43 +585,35 @@ function Home() {
             ))}
           </div>
 
-          {/* Safety and Features */}
           <div className="filter-group">
             <h3>Safety & Features</h3>
-
             {safetyOptions.map((item) => (
               <label key={item}>
                 <input
                   type="checkbox"
                   checked={safetyFilter.includes(item)}
-                  onChange={() =>
-                    toggleFilter(item, setSafetyFilter)
-                  }
+                  onChange={() => toggleFilter(item, setSafetyFilter)}
                 />
                 {item}
               </label>
             ))}
 
-            <div className="filter-divider"></div>
+            <div className="filter-divider" />
 
             {featureOptions.map((item) => (
               <label key={item}>
                 <input
                   type="checkbox"
                   checked={featuresFilter.includes(item)}
-                  onChange={() =>
-                    toggleFilter(item, setFeaturesFilter)
-                  }
+                  onChange={() => toggleFilter(item, setFeaturesFilter)}
                 />
                 {item}
               </label>
             ))}
           </div>
 
-          {/* Owner */}
           <div className="filter-group">
             <h3>Owner</h3>
-
             {["1st Owner", "2nd Owner", "3rd Owner"].map((item) => (
               <label key={item}>
                 <input
@@ -360,7 +629,7 @@ function Home() {
 
         </aside>
 
-        {/* Right Cars Section */}
+        {/* Cars Section */}
         <main className="marketplace-content" id="cars">
 
           <div className="marketplace-search">
@@ -373,6 +642,16 @@ function Home() {
             <button>Search</button>
           </div>
 
+          {/* Mobile Filter Buttons */}
+          <div className="mobile-filter-buttons">
+            <button onClick={() => openFilter("more")}>☷ Filter</button>
+            <button onClick={() => openFilter("price")}>Price Range</button>
+            <button onClick={() => openFilter("fuel")}>Fuel Type</button>
+            <button onClick={() => openFilter("transmission")}>Transmission</button>
+            <button onClick={() => openFilter("category")}>Car Type</button>
+            <button onClick={() => openFilter("color")}>Color</button>
+          </div>
+
           <div className="cars-results-heading">
             <h2>{filteredCars.length} Used Cars</h2>
             <span>Find the right car for your journey.</span>
@@ -380,16 +659,12 @@ function Home() {
 
           <div className="marketplace-cars-grid">
             {filteredCars.map((car) => (
-              <div
-                className="marketplace-car-card"
-                key={car._id}
-              >
+              <div className="marketplace-car-card" key={car._id}>
                 <div className="marketplace-car-image">
                   <img
                     src={car.image}
                     alt={`${car.brand} ${car.model}`}
                   />
-
                   <button
                     className="save-car-button"
                     onClick={() => handleWishlist(car._id)}
@@ -399,23 +674,15 @@ function Home() {
                 </div>
 
                 <div className="marketplace-car-info">
-
                   <div className="car-title-price">
                     <h3>{car.year} {car.brand} {car.model}</h3>
-
-                    <h3>
-                      ₹{car.price.toLocaleString("en-IN")}
-                    </h3>
+                    <h3>₹{car.price.toLocaleString("en-IN")}</h3>
                   </div>
 
-                  <p>
-                    {car.fuelType} | {car.transmission}
-                  </p>
+                  <p>{car.fuelType} | {car.transmission}</p>
 
                   <div className="car-meta">
-                    <span>
-                      {car.kilometers.toLocaleString("en-IN")} km
-                    </span>
+                    <span>{car.kilometers.toLocaleString("en-IN")} km</span>
                     <span>{car.bodyType || "Car"}</span>
                     <span>{car.owner || "Owner N/A"}</span>
                   </div>
@@ -426,7 +693,6 @@ function Home() {
                   >
                     View Details
                   </Link>
-
                 </div>
               </div>
             ))}
@@ -436,9 +702,7 @@ function Home() {
             <div className="marketplace-empty">
               <h3>No cars found</h3>
               <p>Try changing or clearing your filters.</p>
-              <button onClick={clearFilters}>
-                Clear Filters
-              </button>
+              <button onClick={clearFilters}>Clear Filters</button>
             </div>
           )}
 

@@ -67,7 +67,10 @@ router.post("/login", async (req, res) => {
         }
 
         const token = jwt.sign(
-            { userId: user._id },
+            {
+                userId: user._id,
+                role: user.role
+            },
             process.env.JWT_SECRET,
             { expiresIn: "7d" }
         );
@@ -78,7 +81,8 @@ router.post("/login", async (req, res) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 
@@ -88,6 +92,7 @@ router.post("/login", async (req, res) => {
         });
     }
 });
+
 
 // Add car to wishlist
 router.post("/wishlist/:carId", authMiddleware, async (req, res) => {

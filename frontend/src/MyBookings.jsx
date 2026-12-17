@@ -5,8 +5,11 @@ import "./MyBookings.css";
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
+  const [isLoggedIn] = useState(Boolean(localStorage.getItem("token")));
 
   useEffect(() => {
+    if (!isLoggedIn) return;
+
     const fetchBookings = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -28,7 +31,32 @@ function MyBookings() {
     };
 
     fetchBookings();
-  }, []);
+  }, [isLoggedIn]);
+
+  // Login required screen
+  if (!isLoggedIn) {
+    return (
+      <div className="access-required-page">
+        <div className="access-required-card">
+          <div className="access-required-icon">↗</div>
+          <h1>Login Required</h1>
+          <p>
+            Please log in to view your test drive bookings and track their status.
+          </p>
+
+          <div className="access-required-actions">
+            <Link to="/login" className="access-login-button">
+              Login
+            </Link>
+
+            <Link to="/signup" className="access-signup-button">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="my-bookings-page">

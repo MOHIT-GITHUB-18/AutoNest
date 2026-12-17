@@ -2,6 +2,11 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
+// Get authentication token
+const getAuthHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem("token")}`
+});
+
 const initialCar = {
   brand: "",
   model: "",
@@ -24,17 +29,51 @@ function App() {
   const [cars, setCars] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [bookings, setBookings] = useState([]);
+
   const [bookingToDelete, setBookingToDelete] = useState(null);
+  const [carToDelete, setCarToDelete] = useState(null);
+
   const [deletingBooking, setDeletingBooking] = useState(false);
+  const [deletingCar, setDeletingCar] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [savingCar, setSavingCar] = useState(false);
+
+  const [notification, setNotification] = useState(null);
+
+  // Show notification
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+  };
+
+  // Automatically hide notification
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
 
   // Fetch bookings
   const fetchBookings = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/cars/bookings");
+      const response = await fetch("http://localhost:5000/api/cars/bookings", {
+        headers: getAuthHeaders()
+      });
+
       const data = await response.json();
-      setBookings(data);
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch bookings");
+      }
+
+      setBookings(Array.isArray(data) ? data : []);
+
     } catch (error) {
       console.log("Failed to fetch bookings", error);
+      setBookings([]);
     }
   };
 
@@ -47,7 +86,9 @@ function App() {
     try {
       const response = await fetch("http://localhost:5000/api/cars");
       const data = await response.json();
-      setCars(data);
+
+      setCars(Array.isArray(data) ? data : []);
+
     } catch (error) {
       console.log("Failed to fetch cars", error);
     }
@@ -83,11 +124,14 @@ function App() {
     const formData = new FormData();
     formData.append("image", file);
 
+    setUploadingImage(true);
+
     try {
       const response = await fetch(
         "http://localhost:5000/api/cars/upload",
         {
           method: "POST",
+          headers: getAuthHeaders(),
           body: formData
         }
       );
@@ -95,7 +139,7 @@ function App() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Image upload failed");
       }
 
       setCar((prev) => ({
@@ -103,15 +147,21 @@ function App() {
         image: data.imageUrl
       }));
 
-      alert("Image uploaded successfully!");
+      showNotification("Image uploaded successfully!");
+
     } catch (error) {
-      alert(error.message);
+      showNotification(error.message, "error");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
   // Add or update car
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setSavingCar(true);
 
     try {
       const isEditing = editingId !== null;
@@ -123,24 +173,33 @@ function App() {
         {
           method: isEditing ? "PUT" : "POST",
           headers: {
+            ...getAuthHeaders(),
             "Content-Type": "application/json"
           },
           body: JSON.stringify(car)
         }
       );
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error("Operation failed");
+        throw new Error(data.message || "Operation failed");
       }
 
-      alert(isEditing ? "Car updated successfully!" : "Car added successfully!");
+      showNotification(
+        isEditing
+          ? "Car updated successfully!"
+          : "Car added successfully!"
+      );
 
       setCar(initialCar);
       setEditingId(null);
       fetchCars();
 
     } catch (error) {
-      alert(error.message);
+      showNotification(error.message, "error");
+    } finally {
+      setSavingCar(false);
     }
   };
 
@@ -159,20 +218,37 @@ function App() {
   };
 
   // Delete car
-  const handleDelete = async (id) => {
+  const handleDeleteCar = async () => {
+    if (!carToDelete || deletingCar) return;
+
+    setDeletingCar(true);
+
     try {
-      const response = await fetch(`http://localhost:5000/api/cars/${id}`, {
-        method: "DELETE"
-      });
+      const response = await fetch(
+        `http://localhost:5000/api/cars/${carToDelete._id}`,
+        {
+          method: "DELETE",
+          headers: getAuthHeaders()
+        }
+      );
+
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error("Failed to delete car");
+        throw new Error(data.message || "Failed to delete car");
       }
 
-      alert("Car deleted successfully!");
-      fetchCars();
+      setCars((prev) =>
+        prev.filter((item) => item._id !== carToDelete._id)
+      );
+
+      setCarToDelete(null);
+      showNotification("Car deleted successfully!");
+
     } catch (error) {
-      alert(error.message);
+      showNotification(error.message, "error");
+    } finally {
+      setDeletingCar(false);
     }
   };
 
@@ -184,6 +260,7 @@ function App() {
         {
           method: "PUT",
           headers: {
+            ...getAuthHeaders(),
             "Content-Type": "application/json"
           },
           body: JSON.stringify({ status })
@@ -192,21 +269,22 @@ function App() {
 
       const data = await response.json();
 
-      if (response.ok) {
-        alert(data.message);
-
-        setBookings((prevBookings) =>
-          prevBookings.map((item) =>
-            item.bookingId === booking.bookingId
-              ? { ...item, status }
-              : item
-          )
-        );
-      } else {
-        alert(data.message);
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update booking");
       }
+
+      setBookings((prevBookings) =>
+        prevBookings.map((item) =>
+          item.bookingId === booking.bookingId
+            ? { ...item, status }
+            : item
+        )
+      );
+
+      showNotification(data.message || `Booking ${status.toLowerCase()}!`);
+
     } catch (error) {
-      alert("Failed to update booking status");
+      showNotification(error.message, "error");
     }
   };
 
@@ -220,7 +298,8 @@ function App() {
       const response = await fetch(
         `http://localhost:5000/api/cars/${bookingToDelete.carId}/bookings/${bookingToDelete.bookingId}`,
         {
-          method: "DELETE"
+          method: "DELETE",
+          headers: getAuthHeaders()
         }
       );
 
@@ -237,8 +316,10 @@ function App() {
       );
 
       setBookingToDelete(null);
+      showNotification("Booking deleted successfully!");
+
     } catch (error) {
-      alert(error.message);
+      showNotification(error.message, "error");
     } finally {
       setDeletingBooking(false);
     }
@@ -246,59 +327,41 @@ function App() {
 
   return (
     <div className="admin-container">
+
+      {/* Notification */}
+      {notification && (
+        <div className={`admin-notification ${notification.type}`}>
+          <span className="notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+
+          <span>{notification.message}</span>
+
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <h1>AutoNest Admin</h1>
       <h2>{editingId ? "Update Car" : "Add New Car"}</h2>
 
       <form className="car-form" onSubmit={handleSubmit}>
-        <input
-          name="brand"
-          placeholder="Brand"
-          value={car.brand}
-          onChange={handleChange}
-          required
-        />
+        <input name="brand" placeholder="Brand" value={car.brand} onChange={handleChange} required />
 
-        <input
-          name="model"
-          placeholder="Model"
-          value={car.model}
-          onChange={handleChange}
-          required
-        />
+        <input name="model" placeholder="Model" value={car.model} onChange={handleChange} required />
 
-        <input
-          name="year"
-          type="number"
-          placeholder="Year"
-          value={car.year}
-          onChange={handleChange}
-          required
-        />
+        <input name="year" type="number" placeholder="Year" value={car.year} onChange={handleChange} required />
 
-        <input
-          name="price"
-          type="number"
-          placeholder="Price"
-          value={car.price}
-          onChange={handleChange}
-          required
-        />
+        <input name="price" type="number" placeholder="Price" value={car.price} onChange={handleChange} required />
 
-        <input
-          name="kilometers"
-          type="number"
-          placeholder="Kilometers"
-          value={car.kilometers}
-          onChange={handleChange}
-          required
-        />
+        <input name="kilometers" type="number" placeholder="Kilometers" value={car.kilometers} onChange={handleChange} required />
 
-        <select
-          name="fuelType"
-          value={car.fuelType}
-          onChange={handleChange}
-          required
-        >
+        <select name="fuelType" value={car.fuelType} onChange={handleChange} required>
           <option value="">Select Fuel Type</option>
           <option value="Petrol">Petrol</option>
           <option value="Diesel">Diesel</option>
@@ -306,23 +369,13 @@ function App() {
           <option value="CNG">CNG</option>
         </select>
 
-        <select
-          name="transmission"
-          value={car.transmission}
-          onChange={handleChange}
-          required
-        >
+        <select name="transmission" value={car.transmission} onChange={handleChange} required>
           <option value="">Select Transmission</option>
           <option value="Manual">Manual</option>
           <option value="Automatic">Automatic</option>
         </select>
 
-        <select
-          name="bodyType"
-          value={car.bodyType}
-          onChange={handleChange}
-          required
-        >
+        <select name="bodyType" value={car.bodyType} onChange={handleChange} required>
           <option value="">Select Body Type</option>
           <option value="Hatchback">Hatchback</option>
           <option value="Sedan">Sedan</option>
@@ -333,20 +386,9 @@ function App() {
           <option value="Pickup Truck">Pickup Truck</option>
         </select>
 
-        <input
-          name="color"
-          placeholder="Car Color"
-          value={car.color}
-          onChange={handleChange}
-          required
-        />
+        <input name="color" placeholder="Car Color" value={car.color} onChange={handleChange} required />
 
-        <select
-          name="owner"
-          value={car.owner}
-          onChange={handleChange}
-          required
-        >
+        <select name="owner" value={car.owner} onChange={handleChange} required>
           <option value="">Select Owner</option>
           <option value="1st Owner">1st Owner</option>
           <option value="2nd Owner">2nd Owner</option>
@@ -403,10 +445,19 @@ function App() {
           type="file"
           accept="image/*"
           onChange={handleImageUpload}
+          disabled={uploadingImage}
         />
 
-        <button type="submit">
-          {editingId ? "Update Car" : "Add Car"}
+        {uploadingImage && (
+          <p className="admin-loading-message">Uploading image...</p>
+        )}
+
+        <button type="submit" disabled={savingCar || uploadingImage}>
+          {savingCar
+            ? "Saving..."
+            : editingId
+              ? "Update Car"
+              : "Add Car"}
         </button>
 
         {editingId && (
@@ -435,11 +486,12 @@ function App() {
             <p>Color: {item.color || "Not specified"}</p>
             <p>Owner: {item.owner || "Not specified"}</p>
 
-            <button onClick={() => handleEdit(item)}>
-              Edit
-            </button>
+            <button onClick={() => handleEdit(item)}>Edit</button>
 
-            <button onClick={() => handleDelete(item._id)}>
+            <button
+              className="car-delete-btn"
+              onClick={() => setCarToDelete(item)}
+            >
               Delete
             </button>
           </div>
@@ -455,7 +507,6 @@ function App() {
           <div className="bookings-grid">
             {bookings.map((booking) => (
               <div className="booking-card" key={booking.bookingId}>
-
                 <button
                   type="button"
                   className="booking-delete-btn"
@@ -505,7 +556,41 @@ function App() {
         )}
       </div>
 
-      {/* Delete Booking Confirmation Modal */}
+      {/* Delete Car Confirmation */}
+      {carToDelete && (
+        <div className="booking-modal-overlay">
+          <div className="booking-delete-modal">
+            <h2>Delete Car?</h2>
+
+            <p>
+              Are you sure you want to permanently delete{" "}
+              <strong>{carToDelete.brand} {carToDelete.model}</strong>?
+            </p>
+
+            <div className="booking-modal-actions">
+              <button
+                type="button"
+                className="booking-modal-cancel"
+                onClick={() => setCarToDelete(null)}
+                disabled={deletingCar}
+              >
+                Keep Car
+              </button>
+
+              <button
+                type="button"
+                className="booking-modal-delete"
+                onClick={handleDeleteCar}
+                disabled={deletingCar}
+              >
+                {deletingCar ? "Deleting..." : "Delete Car"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Booking Confirmation */}
       {bookingToDelete && (
         <div className="booking-modal-overlay">
           <div className="booking-delete-modal">
@@ -538,6 +623,7 @@ function App() {
           </div>
         </div>
       )}
+
     </div>
   );
 }

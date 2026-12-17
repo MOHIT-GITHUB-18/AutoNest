@@ -5,7 +5,9 @@ import "./CarDetails.css";
 
 function CarDetails() {
   const { id } = useParams();
+
   const [car, setCar] = useState(null);
+
   const [booking, setBooking] = useState({
     customerName: "",
     phone: "",
@@ -14,17 +16,17 @@ function CarDetails() {
 
   useEffect(() => {
     const fetchCar = async () => {
-      const response = await fetch(`http://localhost:5000/api/cars/${id}`);
-      const data = await response.json();
-      setCar(data);
+      try {
+        const response = await fetch(`http://localhost:5000/api/cars/${id}`);
+        const data = await response.json();
+        setCar(data);
+      } catch (error) {
+        console.error("Failed to fetch car:", error);
+      }
     };
 
     fetchCar();
   }, [id]);
-
-  if (!car) {
-    return <h2>Loading car details...</h2>;
-  }
 
   const handleBooking = async (e) => {
     e.preventDefault();
@@ -66,6 +68,33 @@ function CarDetails() {
     }
   };
 
+  const handleWishlist = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login first!");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/users/wishlist/${id}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      const data = await response.json();
+      alert(data.message);
+
+    } catch (error) {
+      alert("Something went wrong");
+    }
+  };
+
   const getColorCode = (color) => {
     const colors = {
       black: "#000000",
@@ -89,109 +118,205 @@ function CarDetails() {
     return colors[color?.toLowerCase()] || "#cccccc";
   };
 
+  if (!car) {
+    return (
+      <div className="details-loading">
+        Loading car details...
+      </div>
+    );
+  }
+
   return (
     <div className="details-page">
+
       <div className="details-container">
-        <img
-          className="details-image"
-          src={car.image}
-          alt={car.model}
-        />
+
+        {/* Single Car Image */}
+        <div className="details-image-wrapper">
+          <img
+            className="details-image"
+            src={car.image}
+            alt={car.model}
+          />
+        </div>
 
         <div className="details-info">
-          <h1>{car.brand} {car.model}</h1>
 
-          <h2 className="details-price">
-            ₹{car.price.toLocaleString("en-IN")}
-          </h2>
+          {/* Car Heading */}
+          <div className="details-heading">
+            <div>
+              <h1>{car.year} {car.brand} {car.model}</h1>
+              <p className="details-subtitle">
+                {car.kilometers?.toLocaleString("en-IN")} km
+                {" · "}{car.fuelType}
+                {" · "}{car.transmission}
+              </p>
+            </div>
 
-          <div className="details-specs">
-            <p>Year: {car.year}</p>
-            <p>Kilometers: {car.kilometers} km</p>
-            <p>Fuel: {car.fuelType}</p>
-            <p>Transmission: {car.transmission}</p>
-            <p>Body Type: {car.bodyType || "Not specified"}</p>
-            <p>Ownership: {car.owner || "Not specified"}</p>
+            <button
+              className="details-wishlist-button"
+              onClick={handleWishlist}
+              aria-label="Add to wishlist"
+              title="Save to wishlist"
+            >
+              ♡
+            </button>
+          </div>
 
-            <div className="car-color-details">
-              <strong>Color:</strong>
-              {car.color ? (
-                <span className="car-color-item">
-                  <span
-                    className="car-color-circle"
-                    style={{
-                      backgroundColor: getColorCode(car.color),
-                      border: "1px solid #6d6d6d"
-                    }}
-                  />
-                  
-                </span>
-              ) : (
-                " Not specified"
-              )}
+          {/* Price */}
+          <div className="details-price-section">
+            <h2 className="details-price">
+              ₹{Number(car.price).toLocaleString("en-IN")}
+            </h2>
+            <span>Listed price</span>
+          </div>
+
+          {/* Specifications */}
+          <div className="details-section">
+            <h3>Car Overview</h3>
+
+            <div className="details-specs">
+              <div className="details-spec-item">
+                <span>Year</span>
+                <strong>{car.year}</strong>
+              </div>
+
+              <div className="details-spec-item">
+                <span>Kilometers</span>
+                <strong>{Number(car.kilometers).toLocaleString("en-IN")} km</strong>
+              </div>
+
+              <div className="details-spec-item">
+                <span>Fuel</span>
+                <strong>{car.fuelType}</strong>
+              </div>
+
+              <div className="details-spec-item">
+                <span>Transmission</span>
+                <strong>{car.transmission}</strong>
+              </div>
+
+              <div className="details-spec-item">
+                <span>Body Type</span>
+                <strong>{car.bodyType || "Not specified"}</strong>
+              </div>
+
+              <div className="details-spec-item">
+                <span>Ownership</span>
+                <strong>{car.owner || "Not specified"}</strong>
+              </div>
             </div>
           </div>
 
-          <h3>Safety</h3>
-          {car.safety?.length > 0 ? (
-            <ul className="car-feature-list">
-              {car.safety.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>Not specified</p>
-          )}
+          {/* Color */}
+          <div className="details-section details-color-section">
+            <h3>Color</h3>
 
-          <h3>Features</h3>
-          {car.features?.length > 0 ? (
-            <ul className="car-feature-list">
-              {car.features.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>Not specified</p>
-          )}
+            {car.color ? (
+              <div className="car-color-details">
+                <span
+                  className="car-color-circle"
+                  style={{
+                    backgroundColor: getColorCode(car.color)
+                  }}
+                />
+                <strong>{car.color}</strong>
+              </div>
+            ) : (
+              <p className="details-muted">Not specified</p>
+            )}
+          </div>
 
-          <h3>Description</h3>
-          <p className="details-description">{car.description}</p>
+          {/* Safety */}
+          <div className="details-section">
+            <h3>Safety</h3>
 
-          <h3>Book a Test Drive</h3>
+            {car.safety?.length > 0 ? (
+              <ul className="car-feature-list">
+                {car.safety.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="details-muted">Not specified</p>
+            )}
+          </div>
 
-          <form onSubmit={handleBooking} className="booking-form">
-            <input
-              type="text"
-              placeholder="Your Name"
-              value={booking.customerName}
-              onChange={(e) =>
-                setBooking({ ...booking, customerName: e.target.value })
-              }
-              required
-            />
+          {/* Features */}
+          <div className="details-section">
+            <h3>Features</h3>
 
-            <input
-              type="tel"
-              placeholder="Phone Number"
-              value={booking.phone}
-              onChange={(e) =>
-                setBooking({ ...booking, phone: e.target.value })
-              }
-              required
-            />
+            {car.features?.length > 0 ? (
+              <ul className="car-feature-list">
+                {car.features.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="details-muted">Not specified</p>
+            )}
+          </div>
 
-            <input
-              type="date"
-              value={booking.date}
-              min={new Date().toISOString().split("T")[0]}
-              onChange={(e) =>
-                setBooking({ ...booking, date: e.target.value })
-              }
-              required
-            />
+          {/* Description */}
+          <div className="details-section">
+            <h3>Description</h3>
+            <p className="details-description">
+              {car.description || "No description available."}
+            </p>
+          </div>
 
-            <button type="submit">Book Test Drive</button>
-          </form>
+          {/* Booking */}
+          <div className="details-booking-section">
+            <h3>Book Your Test Drive</h3>
+            <p>Interested in this car? Schedule a test drive with us.</p>
+
+            <form onSubmit={handleBooking} className="booking-form">
+
+              <input
+                type="text"
+                placeholder="Your Name"
+                value={booking.customerName}
+                onChange={(e) =>
+                  setBooking({
+                    ...booking,
+                    customerName: e.target.value
+                  })
+                }
+                required
+              />
+
+              <input
+                type="tel"
+                placeholder="Phone Number"
+                value={booking.phone}
+                onChange={(e) =>
+                  setBooking({
+                    ...booking,
+                    phone: e.target.value
+                  })
+                }
+                required
+              />
+
+              <input
+                type="date"
+                value={booking.date}
+                min={new Date().toISOString().split("T")[0]}
+                onChange={(e) =>
+                  setBooking({
+                    ...booking,
+                    date: e.target.value
+                  })
+                }
+                required
+              />
+
+              <button type="submit">
+                Book Test Drive
+              </button>
+
+            </form>
+          </div>
 
         </div>
       </div>

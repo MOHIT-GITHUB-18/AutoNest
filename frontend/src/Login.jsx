@@ -1,6 +1,7 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
@@ -36,7 +37,6 @@ function Login() {
       localStorage.setItem("user", JSON.stringify(data.user));
 
       alert("Login successful!");
-
       navigate("/");
 
     } catch (error) {
@@ -45,30 +45,57 @@ function Login() {
   };
 
   return (
-    <div>
-      <h1>Welcome Back</h1>
+    <div className="login-page">
+      <div className="login-card">
 
-      <form onSubmit={handleLogin}>
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={user.email}
-          onChange={handleChange}
-          required
-        />
+        <Link to="/" className="login-logo">
+          AutoNest<span>.</span>
+        </Link>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={user.password}
-          onChange={handleChange}
-          required
-        />
+        <div className="login-heading">
+          <h1>Welcome Back!</h1>
+          <p>Login to continue exploring your next car.</p>
+        </div>
 
-        <button type="submit">Login</button>
-      </form>
+        <form onSubmit={handleLogin} className="login-form">
+
+          <div className="login-input-group">
+            <label>Email Address</label>
+            <input
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              value={user.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="login-input-group">
+            <label>Password</label>
+            <input
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              value={user.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <button type="submit" className="login-submit-button">
+            Login to Account
+          </button>
+
+        </form>
+
+        <div className="login-footer">
+          <p>
+            Don't have an account? <Link to="/signup">Create Account</Link>
+          </p>
+        </div>
+
+      </div>
     </div>
   );
 }

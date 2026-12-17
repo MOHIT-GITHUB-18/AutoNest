@@ -4,11 +4,12 @@ const router = express.Router();
 
 const Car = require("../models/car");
 const authMiddleware = require("../middleware/authMiddleware");
+const adminMiddleware = require("../middleware/adminMiddleware");
 const cloudinary = require("../config/cloudinary");
 const upload = require("../middleware/upload");
 
-// Upload car image
-router.post("/upload", upload.single("image"), async (req, res) => {
+// Upload car image - Admin only
+router.post("/upload", authMiddleware, adminMiddleware, upload.single("image"), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: "Please select an image" });
@@ -31,7 +32,7 @@ router.post("/upload", upload.single("image"), async (req, res) => {
     }
 });
 
-// Get all cars
+// Get all cars - Public
 router.get("/", async (req, res) => {
     try {
         const cars = await Car.find();
@@ -41,8 +42,8 @@ router.get("/", async (req, res) => {
     }
 });
 
-// Get all test drive bookings
-router.get("/bookings", async (req, res) => {
+// Get all test drive bookings - Admin only
+router.get("/bookings", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const cars = await Car.find();
 
@@ -88,8 +89,8 @@ router.get("/my-bookings", authMiddleware, async (req, res) => {
     }
 });
 
-// Add a new car
-router.post("/", async (req, res) => {
+// Add a new car - Admin only
+router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const newCar = new Car(req.body);
         const savedCar = await newCar.save();
@@ -99,8 +100,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-// Delete a car
-router.delete("/:id", async (req, res) => {
+// Delete a car - Admin only
+router.delete("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const deletedCar = await Car.findByIdAndDelete(req.params.id);
 
@@ -114,8 +115,8 @@ router.delete("/:id", async (req, res) => {
     }
 });
 
-// Update a car
-router.put("/:id", async (req, res) => {
+// Update a car - Admin only
+router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const updatedCar = await Car.findByIdAndUpdate(
             req.params.id,
@@ -133,7 +134,7 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// Get a single car by ID
+// Get a single car by ID - Public
 router.get("/:id", async (req, res) => {
     try {
         const car = await Car.findById(req.params.id);
@@ -148,8 +149,8 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// Update booking status
-router.put("/:carId/bookings/:bookingId", async (req, res) => {
+// Update booking status - Admin only
+router.put("/:carId/bookings/:bookingId", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const { status } = req.body;
 
@@ -174,9 +175,8 @@ router.put("/:carId/bookings/:bookingId", async (req, res) => {
     }
 });
 
-
-// Permanently delete a test drive booking
-router.delete("/:carId/bookings/:bookingId", async (req, res) => {
+// Delete a test drive booking - Admin only
+router.delete("/:carId/bookings/:bookingId", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const car = await Car.findById(req.params.carId);
 
@@ -202,8 +202,7 @@ router.delete("/:carId/bookings/:bookingId", async (req, res) => {
     }
 });
 
-
-// Book a test drive
+// Book a test drive - Logged-in customers
 router.post("/:id/book", authMiddleware, async (req, res) => {
     try {
         const { customerName, phone, date } = req.body;

@@ -1,18 +1,29 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
     name: String,
+
     email: {
         type: String,
         unique: true
     },
+
     password: String,
+
+    role: {
+        type: String,
+        enum: ["user", "admin"],
+        default: "user"
+    },
+
     wishlist: [
-    {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Car"
-    }
-]
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Car"
+        }
+    ]
 });
 
 module.exports = mongoose.model("User", userSchema);
+    

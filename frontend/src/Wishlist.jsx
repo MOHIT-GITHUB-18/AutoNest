@@ -5,8 +5,11 @@ import "./Wishlist.css";
 
 function Wishlist() {
   const [cars, setCars] = useState([]);
+  const [isLoggedIn] = useState(Boolean(localStorage.getItem("token")));
 
   useEffect(() => {
+    if (!isLoggedIn) return;
+
     const fetchWishlist = async () => {
       try {
         const response = await fetch(
@@ -26,7 +29,7 @@ function Wishlist() {
     };
 
     fetchWishlist();
-  }, []);
+  }, [isLoggedIn]);
 
   const handleRemove = async (carId) => {
     try {
@@ -41,15 +44,45 @@ function Wishlist() {
       );
 
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
       alert(data.message);
 
       setCars((previous) =>
         previous.filter((item) => item._id !== carId)
       );
     } catch (error) {
-      alert("Something went wrong");
+      alert(error.message || "Something went wrong");
     }
   };
+
+  // Login required screen
+  if (!isLoggedIn) {
+    return (
+      <div className="access-required-page">
+        <div className="access-required-card">
+          <div className="access-required-icon">♡</div>
+          <h1>Login Required</h1>
+          <p>
+            Please log in to access your wishlist and view your saved cars.
+          </p>
+
+          <div className="access-required-actions">
+            <Link to="/login" className="access-login-button">
+              Login
+            </Link>
+
+            <Link to="/signup" className="access-signup-button">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="wishlist-page">
