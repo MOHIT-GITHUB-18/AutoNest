@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "./CarDetails.css";
+import { API_URL } from "./config";
 
 function CarDetails() {
   const { id } = useParams();
@@ -35,7 +36,7 @@ function CarDetails() {
   useEffect(() => {
     const fetchCar = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/cars/${id}`);
+        const response = await fetch(`${API_URL}/api/cars/${id}`);
         const data = await response.json();
         setCar(data);
       } catch (error) {
@@ -61,7 +62,7 @@ function CarDetails() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/cars/${id}/book`,
+        `${API_URL}/api/cars/${id}/book`,
         {
           method: "POST",
           headers: {
@@ -111,7 +112,7 @@ function CarDetails() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/wishlist/${id}`,
+        `${API_URL}/api/users/wishlist/${id}`,
         {
           method: "POST",
           headers: {

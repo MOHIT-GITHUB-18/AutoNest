@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./Wishlist.css";
+import { API_URL } from "./config";
 
 function Wishlist() {
   const [cars, setCars] = useState([]);
@@ -29,7 +30,7 @@ function Wishlist() {
     const fetchWishlist = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/users/wishlist",
+          `${API_URL}/api/users/wishlist`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -55,7 +56,7 @@ function Wishlist() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/wishlist/${carId}`,
+        `${API_URL}/api/users/wishlist/${carId}`,
         {
           method: "DELETE",
           headers: {

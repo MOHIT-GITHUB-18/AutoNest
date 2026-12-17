@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "./App.css";
+import { API_URL } from "./config";
 
 // Get authentication token
 const getAuthHeaders = () => ({
@@ -59,7 +60,7 @@ function App() {
   // Fetch bookings
   const fetchBookings = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/cars/bookings", {
+      const response = await fetch(`${API_URL}/api/cars/bookings`, {
         headers: getAuthHeaders()
       });
 
@@ -84,7 +85,7 @@ function App() {
   // Fetch all cars
   const fetchCars = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/cars");
+      const response = await fetch(`${API_URL}/api/cars`);
       const data = await response.json();
 
       setCars(Array.isArray(data) ? data : []);
@@ -128,7 +129,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/cars/upload",
+        `${API_URL}/api/cars/upload`,
         {
           method: "POST",
           headers: getAuthHeaders(),
@@ -168,8 +169,8 @@ function App() {
 
       const response = await fetch(
         isEditing
-          ? `http://localhost:5000/api/cars/${editingId}`
-          : "http://localhost:5000/api/cars",
+          ? `${API_URL}/api/cars/${editingId}`
+          : `${API_URL}/api/cars`,
         {
           method: isEditing ? "PUT" : "POST",
           headers: {
@@ -225,7 +226,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/cars/${carToDelete._id}`,
+        `${API_URL}/api/cars/${carToDelete._id}`,
         {
           method: "DELETE",
           headers: getAuthHeaders()
@@ -256,7 +257,7 @@ function App() {
   const updateBookingStatus = async (booking, status) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/cars/${booking.carId}/bookings/${booking.bookingId}`,
+        `${API_URL}/api/cars/${booking.carId}/bookings/${booking.bookingId}`,
         {
           method: "PUT",
           headers: {
@@ -296,7 +297,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/cars/${bookingToDelete.carId}/bookings/${bookingToDelete.bookingId}`,
+        `${API_URL}/api/cars/${bookingToDelete.carId}/bookings/${bookingToDelete.bookingId}`,
         {
           method: "DELETE",
           headers: getAuthHeaders()

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Signup.css";
+import { API_URL } from "./config";
 
 function Signup() {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ function Signup() {
     setNotification(null);
 
     try {
-      const response = await fetch("http://localhost:5000/api/users/signup", {
+      const response = await fetch(`${API_URL}/api/users/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./MyBookings.css";
+import { API_URL } from "./config";
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -15,7 +16,7 @@ function MyBookings() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:5000/api/cars/my-bookings",
+          `${API_URL}/api/cars/my-bookings`,
           {
             headers: {
               Authorization: `Bearer ${token}`

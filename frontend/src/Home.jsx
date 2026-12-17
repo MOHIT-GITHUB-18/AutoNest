@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./Home.css";
+import { API_URL } from "./config";
 
 function Home() {
   const [cars, setCars] = useState([]);
@@ -89,7 +90,7 @@ function Home() {
   useEffect(() => {
     const fetchCars = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/cars");
+        const response = await fetch(`${API_URL}/api/cars`);
         const data = await response.json();
         setCars(data.filter((car) => car.available));
       } catch (error) {
@@ -115,7 +116,7 @@ function Home() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/wishlist/${carId}`,
+        `${API_URL}/api/users/wishlist/${carId}`,
         {
           method: "POST",
           headers: {
