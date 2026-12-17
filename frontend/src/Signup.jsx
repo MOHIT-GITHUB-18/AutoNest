@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Signup.css";
 
@@ -12,12 +12,30 @@ function Signup() {
     password: ""
   });
 
+  const [loading, setLoading] = useState(false);
+  const [notification, setNotification] = useState(null);
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
   const handleChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
   };
 
   const handleSignup = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
+    setLoading(true);
+    setNotification(null);
 
     try {
       const response = await fetch("http://localhost:5000/api/users/signup", {
@@ -34,16 +52,45 @@ function Signup() {
         throw new Error(data.message);
       }
 
-      alert("Account created successfully!");
-      navigate("/login");
+      setNotification({
+        message: "Account created successfully!",
+        type: "success"
+      });
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 900);
 
     } catch (error) {
-      alert(error.message);
+      setNotification({
+        message: error.message || "Something went wrong. Please try again.",
+        type: "error"
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="signup-page">
+
+      {notification && (
+        <div className={`signup-notification ${notification.type}`}>
+          <span className="notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+
+          <p>{notification.message}</p>
+
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="signup-card">
 
         <Link to="/" className="signup-logo">
@@ -65,6 +112,7 @@ function Signup() {
               placeholder="Enter your name"
               value={user.name}
               onChange={handleChange}
+              disabled={loading}
               required
             />
           </div>
@@ -77,6 +125,7 @@ function Signup() {
               placeholder="Enter your email"
               value={user.email}
               onChange={handleChange}
+              disabled={loading}
               required
             />
           </div>
@@ -89,12 +138,17 @@ function Signup() {
               placeholder="Create a password"
               value={user.password}
               onChange={handleChange}
+              disabled={loading}
               required
             />
           </div>
 
-          <button type="submit" className="signup-submit-button">
-            Create Account
+          <button
+            type="submit"
+            className="signup-submit-button"
+            disabled={loading}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
 
         </form>

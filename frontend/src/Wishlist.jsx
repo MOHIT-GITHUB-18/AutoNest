@@ -6,6 +6,22 @@ import "./Wishlist.css";
 function Wishlist() {
   const [cars, setCars] = useState([]);
   const [isLoggedIn] = useState(Boolean(localStorage.getItem("token")));
+  const [notification, setNotification] = useState(null);
+  const [removingCar, setRemovingCar] = useState(null);
+
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+  };
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -32,6 +48,11 @@ function Wishlist() {
   }, [isLoggedIn]);
 
   const handleRemove = async (carId) => {
+    if (removingCar) return;
+
+    setRemovingCar(carId);
+    setNotification(null);
+
     try {
       const response = await fetch(
         `http://localhost:5000/api/users/wishlist/${carId}`,
@@ -49,13 +70,19 @@ function Wishlist() {
         throw new Error(data.message);
       }
 
-      alert(data.message);
-
       setCars((previous) =>
         previous.filter((item) => item._id !== carId)
       );
+
+      showNotification(data.message);
+
     } catch (error) {
-      alert(error.message || "Something went wrong");
+      showNotification(
+        error.message || "Something went wrong",
+        "error"
+      );
+    } finally {
+      setRemovingCar(null);
     }
   };
 
@@ -86,6 +113,24 @@ function Wishlist() {
 
   return (
     <div className="wishlist-page">
+
+      {notification && (
+        <div className={`wishlist-notification ${notification.type}`}>
+          <span className="notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+
+          <p>{notification.message}</p>
+
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="wishlist-container">
 
         <div className="wishlist-heading">
@@ -147,8 +192,9 @@ function Wishlist() {
                     <button
                       className="wishlist-remove-button"
                       onClick={() => handleRemove(car._id)}
+                      disabled={removingCar !== null}
                     >
-                      Remove
+                      {removingCar === car._id ? "Removing..." : "Remove"}
                     </button>
                   </div>
 

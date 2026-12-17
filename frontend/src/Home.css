@@ -1241,3 +1241,88 @@
     border: 1px solid #2563eb;
     color: white;
 }
+
+.home-notification {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 99999;
+  min-width: 280px;
+  max-width: 400px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+  animation: homeNotificationSlide 0.3s ease;
+}
+
+.home-notification p {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.home-notification.success {
+  border-left: 4px solid #16a34a;
+}
+
+.home-notification.error {
+  border-left: 4px solid #dc2626;
+}
+
+.home-notification .notification-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.home-notification.success .notification-icon {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.home-notification.error .notification-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.home-notification button {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  color: #777;
+  cursor: pointer;
+}
+
+.save-car-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes homeNotificationSlide {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .home-notification {
+    left: 15px;
+    right: 15px;
+    min-width: unset;
+  }
+}

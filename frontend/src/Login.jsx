@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
@@ -11,12 +11,30 @@ function Login() {
     password: ""
   });
 
+  const [loading, setLoading] = useState(false);
+  const [notification, setNotification] = useState(null);
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
   const handleChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
+    setLoading(true);
+    setNotification(null);
 
     try {
       const response = await fetch("http://localhost:5000/api/users/login", {
@@ -30,22 +48,52 @@ function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Login failed. Please try again.");
       }
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      alert("Login successful!");
-      navigate("/");
+      setNotification({
+        message: "Login successful! Welcome back.",
+        type: "success"
+      });
+
+      setTimeout(() => {
+        navigate("/");
+      }, 900);
 
     } catch (error) {
-      alert(error.message);
+      setNotification({
+        message: error.message || "Something went wrong.",
+        type: "error"
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="login-page">
+
+      {notification && (
+        <div className={`login-notification ${notification.type}`}>
+          <span className="login-notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+
+          <span>{notification.message}</span>
+
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="login-card">
 
         <Link to="/" className="login-logo">
@@ -68,6 +116,7 @@ function Login() {
               value={user.email}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
 
@@ -80,11 +129,16 @@ function Login() {
               value={user.password}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
 
-          <button type="submit" className="login-submit-button">
-            Login to Account
+          <button
+            type="submit"
+            className="login-submit-button"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login to Account"}
           </button>
 
         </form>

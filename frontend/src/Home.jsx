@@ -25,6 +25,24 @@ function Home() {
   const [activeFilter, setActiveFilter] = useState("");
   const [draftFilters, setDraftFilters] = useState({});
 
+  // Notifications and wishlist loading
+  const [notification, setNotification] = useState(null);
+  const [savingCar, setSavingCar] = useState(null);
+
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+  };
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
   const safetyOptions = ["Airbags", "Fog Lamp", "Hill Hold Control"];
 
   const featureOptions = [
@@ -83,12 +101,17 @@ function Home() {
   }, []);
 
   const handleWishlist = async (carId) => {
+    if (savingCar) return;
+
     const token = localStorage.getItem("token");
 
     if (!token) {
-      alert("Please login first!");
+      showNotification("Please login first!", "error");
       return;
     }
+
+    setSavingCar(carId);
+    setNotification(null);
 
     try {
       const response = await fetch(
@@ -102,9 +125,19 @@ function Home() {
       );
 
       const data = await response.json();
-      alert(data.message);
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+      showNotification(data.message || "Car added to wishlist!");
     } catch (error) {
-      alert("Something went wrong");
+      showNotification(
+        error.message || "Something went wrong",
+        "error"
+      );
+    } finally {
+      setSavingCar(null);
     }
   };
 
@@ -198,7 +231,10 @@ function Home() {
     max = Math.max(0, Math.min(max, 2000000));
 
     if (min > max) {
-      alert("Minimum price cannot be greater than maximum price.");
+      showNotification(
+        "Minimum price cannot be greater than maximum price.",
+        "error"
+      );
       return;
     }
 
@@ -231,6 +267,21 @@ function Home() {
   if (activeFilter) {
     return (
       <div className="mobile-filter-page">
+
+        {notification && (
+          <div className={`home-notification ${notification.type}`}>
+            <span className="notification-icon">
+              {notification.type === "success" ? "✓" : "!"}
+            </span>
+            <p>{notification.message}</p>
+            <button
+              type="button"
+              onClick={() => setNotification(null)}
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         <div className="mobile-filter-header">
           <button onClick={() => setActiveFilter("")}>←</button>
@@ -450,6 +501,22 @@ function Home() {
 
   return (
     <div className="marketplace-page">
+
+      {notification && (
+        <div className={`home-notification ${notification.type}`}>
+          <span className="notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+          <p>{notification.message}</p>
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="marketplace-layout">
 
         {/* Desktop Filter Sidebar */}
@@ -668,8 +735,9 @@ function Home() {
                   <button
                     className="save-car-button"
                     onClick={() => handleWishlist(car._id)}
+                    disabled={savingCar !== null}
                   >
-                    Save
+                    {savingCar === car._id ? "Saving..." : "Save"}
                   </button>
                 </div>
 

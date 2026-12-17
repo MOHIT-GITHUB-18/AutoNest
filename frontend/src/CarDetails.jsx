@@ -14,6 +14,24 @@ function CarDetails() {
     date: ""
   });
 
+  const [notification, setNotification] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+  };
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
   useEffect(() => {
     const fetchCar = async () => {
       try {
@@ -31,10 +49,15 @@ function CarDetails() {
   const handleBooking = async (e) => {
     e.preventDefault();
 
+    if (bookingLoading) return;
+
     if (!localStorage.getItem("token")) {
-      alert("Please login first to book a test drive.");
+      showNotification("Please login first to book a test drive.", "error");
       return;
     }
+
+    setBookingLoading(true);
+    setNotification(null);
 
     try {
       const response = await fetch(
@@ -55,7 +78,7 @@ function CarDetails() {
         throw new Error(data.message);
       }
 
-      alert("Test drive booked successfully!");
+      showNotification("Test drive booked successfully!");
 
       setBooking({
         customerName: "",
@@ -64,17 +87,27 @@ function CarDetails() {
       });
 
     } catch (error) {
-      alert(error.message);
+      showNotification(
+        error.message || "Something went wrong.",
+        "error"
+      );
+    } finally {
+      setBookingLoading(false);
     }
   };
 
   const handleWishlist = async () => {
+    if (wishlistLoading) return;
+
     const token = localStorage.getItem("token");
 
     if (!token) {
-      alert("Please login first!");
+      showNotification("Please login first!", "error");
       return;
     }
+
+    setWishlistLoading(true);
+    setNotification(null);
 
     try {
       const response = await fetch(
@@ -88,10 +121,20 @@ function CarDetails() {
       );
 
       const data = await response.json();
-      alert(data.message);
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
+      showNotification(data.message);
 
     } catch (error) {
-      alert("Something went wrong");
+      showNotification(
+        error.message || "Something went wrong.",
+        "error"
+      );
+    } finally {
+      setWishlistLoading(false);
     }
   };
 
@@ -129,6 +172,23 @@ function CarDetails() {
   return (
     <div className="details-page">
 
+      {notification && (
+        <div className={`details-notification ${notification.type}`}>
+          <span className="notification-icon">
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+
+          <p>{notification.message}</p>
+
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="details-container">
 
         {/* Single Car Image */}
@@ -156,10 +216,11 @@ function CarDetails() {
             <button
               className="details-wishlist-button"
               onClick={handleWishlist}
+              disabled={wishlistLoading}
               aria-label="Add to wishlist"
               title="Save to wishlist"
             >
-              ♡
+              {wishlistLoading ? "..." : "♡"}
             </button>
           </div>
 
@@ -311,8 +372,8 @@ function CarDetails() {
                 required
               />
 
-              <button type="submit">
-                Book Test Drive
+              <button type="submit" disabled={bookingLoading}>
+                {bookingLoading ? "Booking..." : "Book Test Drive"}
               </button>
 
             </form>

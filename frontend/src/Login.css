@@ -136,3 +136,79 @@
         padding: 30px 22px;
     }
 }
+
+/* Login Notifications */
+
+.login-notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: max-content;
+    max-width: calc(100% - 30px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    font-size: 13px;
+    animation: loginNotificationSlide 0.25s ease;
+}
+
+.login-notification.success {
+    border-left: 4px solid #16a34a;
+}
+
+.login-notification.error {
+    border-left: 4px solid #dc2626;
+}
+
+.login-notification-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: bold;
+}
+
+.login-notification.error .login-notification-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.login-notification button {
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.login-notification button:hover {
+    color: #222;
+}
+
+.login-submit-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+@keyframes loginNotificationSlide {
+    from {
+        opacity: 0;
+        margin-top: -10px;
+    }
+    to {
+        opacity: 1;
+        margin-top: 0;
+    }
+}
